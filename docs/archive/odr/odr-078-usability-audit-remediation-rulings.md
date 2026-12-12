@@ -103,6 +103,8 @@
 | `go build ./...`（core / data / agent / orchestration） | 0 | 四仓编译通过 |
 | `go test ./pkg/backtest ./pkg/backtest/metrics ./cmd/analysis ./cmd/analysis/wiring -count=1`（`SKIP_DB_TESTS=1`） | 0 | 绿 |
 | `go test ./pkg/brokerhttp ./pkg/trading ./cmd/analysis -count=1` | 0 | 绿（F9） |
+| `go test ./pkg/backtest -run 'TestF2_' -count=1`（`SKIP_DB_TESTS=1`） | 0 | F2 引擎层：首日无成交两口径逐位相等、首日成交排除首日权益分母 |
+| `go test ./cmd/analysis -run 'TestCreateOrder_' -count=1`（`SKIP_DB_TESTS=1`） | 0 | F9 unknown 查单恢复（200+recovered）与查不到仍 503 |
 | `go test ./internal/store/... -run TestReferenceWriter_PG_ -count=1`（`DATABASE_URL` 指向 `tellurion_data_test`） | 0 | 含 F5-a 修订账本用例，9 条全绿 |
 | `go test ./internal/schema/... -count=1`（`DATA_TEST_DSN` 同上） | 0 | 表清单 35 张对账通过 |
 | `go test ./... -count=1 -p 1`（agent） | 0 | 全绿（无 DSN 的 DB 腿按设计 skip） |
