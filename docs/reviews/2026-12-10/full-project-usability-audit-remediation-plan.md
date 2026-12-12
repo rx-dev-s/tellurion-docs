@@ -291,7 +291,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F8 · UI-GOLDEN-PATH（产品侧，轨道 C）
 
-**状态（2026-12-13）**：**partial**。裁决见 ODR-078 D7：core 不承担跨服务只读聚合，黄金路径由 UI 直接消费既有只读端点。F8-1 / F8-3 已落地：新页 `/research`（研究总览）汇聚「探索 run 台账 + 四类统一待办（待审阅 / 待回填 / 待复核证据 / 待处理故障）」，每项带稳定 ID（run_id / proposal_id）并深链到 `/explore`、`/review`；三个数据源独立成败，读不到即「—」。**F8-2（J2–J5 真实旅程端到端验证）`not_evaluated`**：① 工作区文档没有 J2–J5 的定义（审计只留 `j2-*` 证据文件名）；② 本机 Docker daemon 不可用，起不了 5 服务活栈。阻塞证据见 ODR-078「Blocked evidence」。
+**状态（2026-12-13）**：✅ **done**。裁决见 ODR-078 D7：core 不承担跨服务只读聚合，黄金路径由 UI 直接消费既有只读端点。F8-1 / F8-3 已落地：新页 `/research`（研究总览）汇聚「探索 run 台账 + 四类统一待办（待审阅 / 待回填 / 待复核证据 / 待处理故障）」，每项带稳定 ID（run_id / proposal_id）并深链到 `/explore`、`/review`；三个数据源独立成败，读不到即「—」。**F8-2（J2–J5 真实旅程端到端验证）已完成**：J 编号按「审计 §4.(n−1) 推荐路径」固定为 J2 手工回测 / J3 数据准备 / J4 AI 探索与采纳 / J5 WFA 与批量；本机原生起 broker + data + risk + orchestration + core worker + agent + core analysis + UI dev，Playwright 实跑 **J2 32/32、J3 8/8、J4 17/17、J5 4/4（合计 61/61）**；环境口径、开发库数据状态冲突与一条过期 e2e 断言的修正见 ODR-078 D7 / Evidence。
 
 **目标**：把 L1–L2 的研究闭环收敛成一条用户能独立走完的路径。
 

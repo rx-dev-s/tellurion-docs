@@ -26,7 +26,7 @@
 | D4 | `definition_hash` 生成方与绑定 | 由 agent 生成，绑定「协议冻结值 + attempt params」的 canonical JSON SHA-256（64 位小写 hex）；orchestration 原样回执，客户端不一致即失败 | done（F4：contracts `v0.33.0` 收编 `DefinitionInput` / `ReplayRequest` / `ReplayReceipt`；agent 与 orchestration 委托同一实现；golden 冻结旧 hash 不漂移） |
 | D5 | 财务修订版本表 | 引入：主表加 `revision` / `first_announced` / `ingested_at`，并新增 append-only 账本 `market.stock_fundamentals_revisions`；主表仍是"最新版本"视图 | done（F5，含历史 universe 显式化：index_code 拒绝 + `/readyz` 标记） |
 | D6 | 终局 holdout 隔离形态 | 独立数据库 + 只读凭据，只在终局评估阶段经显式配置访问 | done：只读隔离原语 + `POST /api/research/terminal-eval`（显式触发 / 每 run 一次 / 独立 core 实例 / N 同源）；协议见 agent `docs/dataflow.md` §4.2 |
-| D7 | core 是否承担跨服务只读聚合 | **不承担**：黄金路径由 UI 直接消费各服务既有只读端点（core 的四族 AI 路由已是现成反代），core 不变成第二个编排者 | 裁决已落地：UI `/research` 研究总览（run 台账 + 四类待办，三源独立成败）；J2–J5 活栈旅程 `not_evaluated` |
+| D7 | core 是否承担跨服务只读聚合 | **不承担**：黄金路径由 UI 直接消费各服务既有只读端点（core 的四族 AI 路由已是现成反代），core 不变成第二个编排者 | 裁决已落地：UI `/research` 研究总览（run 台账 + 四类待办，三源独立成败）；J2–J5 活栈旅程 2026-12-13 实跑 61/61 全绿 |
 | D8 | 三级 `not_evaluated` 口径 | 研究模拟 / 纸面 / 真钱三级分别定口径；真钱重开条件仍按 broker ADR-0003/0005 | done（口径 + F9 实现 + 订单账本对账） |
 
 ### D1 · 期末强平与不可交易退出
@@ -69,11 +69,20 @@
 - **已施工**：`aistore.OpenHoldoutReadOnly` 只接受 `HOLDOUT_DATABASE_DSN`（不跟随主库 DSN），连接会话强制 `default_transaction_read_only=on` 并读回校验；真库用例证明 DDL/写入被数据库以 SQLSTATE `25006` 拒绝（`TestOpenHoldoutReadOnly_EnforcesReadOnly`）。F6 另三项（跨 run 分母、经济维、run 落库/恢复）已 done。
 - **未施工（`not_evaluated`）**：终局评估流程本身——何时开 holdout、评估什么、预算与统计 N 如何与搜索期同源；在它落地前不得声称「holdout 已闭环」。
 
-### D7 · 黄金路径归属（`partial`）
+### D7 · 黄金路径归属（`done`）
 
 - **裁决**：core **不**新建跨服务只读聚合端点。黄金路径由 UI 直接消费各服务既有只读端点（core 的 AI 四族路由已是现成反代），避免 core 承担第二编排者角色。
 - **已施工（F8-1 / F8-3）**：UI 新增 `/research` 研究总览，直接读三个只读源——agent 的 `GET /api/explore/runs`（run 台账）、agent 采纳台账（`/api/pipeline/calibration` 的 pending 条目）、core 的 `GET /api/review/pending`。四类待办（待审阅 / 待回填 / 待复核证据 / 待处理故障）各自独立成败，任一源失败只把该格标「—」；条目均带 `run_id` / `proposal_id` 并深链到 `/explore`、`/review`。
-- **未施工（`not_evaluated`）**：F8-2 的 J2–J5 活栈端到端旅程未执行（需要 core / agent / orchestration / analytics / paperday 同时在线逐条走查）。
+- **已施工（F8-2，2026-12-13 原生活栈实跑）**：本机原生起 broker(`:8091` mock) → data(`:8081`) → risk(`:8089`) → orchestration(`:8088`) + core worker → agent(`:8086`) → core analysis(`:8085`) → UI `npm run dev`(`:5173`)，用 Playwright 逐条走查四条旅程：**J2 32/32、J3 8/8、J4 17/17、J5 4/4 = 61/61 全绿**（J2+J5 合跑 36 passed / J3 8 passed / J4 explore 3 + review 14 passed）。环境口径与两处如实记录：
+  - `/api/backtest` 的 UI 默认走**异步**（`asyncMode = ref(true)`），必须同时起 orchestration + core `cmd/worker`，否则 503 `unavailable`（不是产品缺陷，是「异步创建只经编排」的既定边界）；风控取数口需 `RISK_SERVICE_RESOLVE_ENABLED=true` + risk 服务在线，否则每个 run 因 `risk_rules_unavailable` 失败。
+  - J3 在共享开发库上首跑 6/8：`ohlcv_daily` 重同步命中「同主键不同内容」被 fail-closed 拒绝（`store: row exists with different content for the same primary key`），属开发库已有行来自另一条取数管线的**数据状态冲突**，不是链路缺陷；换 `tellurion_e2e_data` 隔离库（同 `make e2e` 的干净锚点口径）后 8/8 通过。
+  - J4 首跑时 agent 默认限流（`rate_limit.per_minute: 100`）导致采纳写入 429；以 `RATE_LIMIT_PER_MINUTE=100000` 重启 agent 后 14/14 通过。同轮发现并修正一条**过期 e2e 断言**：`f84ca58` 已把待回填单元格改成「标签 + 回填按钮」，测试仍用 `toHaveText('待回填')` 全等匹配，改为 `toContainText('待回填')`。
+- **J2–J5 的定义（2026-12-13 补记，施工前置）**：审计正文只按章节给路径、没有 J 编号；`j2-*` 证据文件名对应审计 §4.1。据此把 `J<n>` 固定为「审计 §4.(n−1) 的推荐路径」：
+  - **J2 = §4.1 手工探索性回测**：/backtest 选策略与票池 → 参数锁定 → 运行 → 查 status/invalid_reasons/成交/权益/provenance。证据锚点 `tellurion-ui:e2e/tests/backtest-engine.spec.ts`。
+  - **J3 = §4.2 数据准备与质量核查**：/data-sync 作业队列与执行终态、数据源状态、sync 读数。证据锚点 `tellurion-ui:e2e/tests/data-sync.spec.ts`。
+  - **J4 = §4.3 AI 探索、追问与采纳**：/explore 观察循环与 429 自愈、/review 审阅台与失败态。证据锚点 `tellurion-ui:e2e/tests/explore-verdict.spec.ts` + `review-desk.spec.ts`。
+  - **J5 = §4.4 WFA、批量与严格验证**：/walkforward 走向验证 POST 与批量 tab 的 json-only 边界。证据锚点 `tellurion-ui:e2e/tests/walkforward-batch.spec.ts`。
+  - §4.5 纸面运行记作 J6，不在 F8-2 范围（订单幂等 / unknown 恢复 / 部分失败已由 F9 的 API 级判据覆盖）。
 
 ### D8 · 三级风控口径
 
@@ -94,13 +103,13 @@
 - 历史回测结果与本记录之前的结果**不可逐位比较**（F1 成交口径、F2 收益基准均变）。
 - 研究 replay 的多试次数与 holdout 结论在 D6 落地前仍不作对外声明。
 - 黄金路径在 D7 落地前不由 core 聚合；UI 侧汇聚页另行立单。
-- 所有 `not_evaluated` 项（D2 provenance 版本、D5 universe 结果级标注、D6 holdout、D7 F8）必须在后续单中显式跟踪，不得默认"已完成"。
+- 所有 `not_evaluated` 项（D2 provenance 版本、D5 universe 结果级标注、D6 holdout）必须在后续单中显式跟踪，不得默认"已完成"。
 
 ## Blocked evidence（2026-12-13，剩余项为何停在这里）
 
 | 剩余项 | 阻塞证据 | 解除条件 |
 |---|---|---|
-| F8-2 J2–J5 活栈旅程 | 规划写的 "J2–J5" 在工作区任何文档中都没有定义（`tellurion-docs` / `tellurion-ui:docs/design/user-flows.md` / `redesign/02-flows.md` 均无 J 编号旅程；审计 §4.1 只留下 `j2-*` 证据文件名）；本机 Docker daemon 不可用（`docker version` 连不上 `dockerDesktopLinuxEngine`） | 提供 J2–J5 旅程定义 + 起 5 服务活栈（或在 `E2E_REQUIRE_STACK=1` 下提供隔离栈） |
+| （无） | F8-2 已于 2026-12-13 原生活栈实跑收口（J2–J5 61/61）；阻塞清单清零 | — |
 
 ## Evidence（2026-12-13 实跑）
 
@@ -129,6 +138,9 @@
 | `go test ./pkg/ai/research ./pkg/ai/client -count=1`（agent） | 0 | F4：`Plan.DefinitionHash` 委托契约后行为不变；replay 请求/回执校验走契约 |
 | `go test ./internal/httpapi ./internal/research -count=1`（orchestration） | 0 | F4：replay 请求体改用契约形状，`definition_hash_required` / `_invalid` 错误码不变 |
 | `go build ./...` + `python tools/check_contract_pin.py`（core） | 0 | F4：core pin `v0.33.0`；16 个 pin 全部是目标仓 main 祖先（GREEN） |
+| `npx playwright test tests/backtest-engine.spec.ts tests/walkforward-batch.spec.ts`（原生活栈：core `:8085` + orchestration `:8088` + core worker + broker `:8091` + risk `:8089` + UI `:5173`） | 0 | F8-2 J2 32/32 + J5 4/4 = **36 passed**（1.4m；异步 run 经编排落库、provenance 三 hash 上屏） |
+| `npx playwright test tests/data-sync.spec.ts`（data service 指向隔离库 `tellurion_e2e_data`） | 0 | F8-2 J3 **8 passed**（17.4s；含作业终态、SSE 进度、取消/重试）。共享开发库首跑 6/8 的主键内容冲突见 D7 记录 |
+| `npx playwright test tests/explore-verdict.spec.ts tests/review-desk.spec.ts`（原生活栈，agent `RATE_LIMIT_PER_MINUTE=100000`） | 0 | F8-2 J4 3 + **14 passed**（含真栈采纳写入 → 台账回读 → run/seq/实验坐标回溯、导出 HTML、缺字段「未登记」） |
 | core 全量 DB 腿（`go run ./tools/ci/testrun`） | `not_evaluated` | 本轮未在隔离库跑全量；提交前按仓门禁另跑 |
 
 ### F2 真实 run 前后差异（2026-12-13）
