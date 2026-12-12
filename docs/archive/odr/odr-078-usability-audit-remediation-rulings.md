@@ -26,7 +26,7 @@
 | D4 | `definition_hash` 生成方与绑定 | 由 agent 生成，绑定「协议冻结值 + attempt params」的 canonical JSON SHA-256（64 位小写 hex）；orchestration 原样回执，客户端不一致即失败 | done（F4） |
 | D5 | 财务修订版本表 | 引入：主表加 `revision` / `first_announced` / `ingested_at`，并新增 append-only 账本 `market.stock_fundamentals_revisions`；主表仍是"最新版本"视图 | done（F5-a 数据侧） |
 | D6 | 终局 holdout 隔离形态 | 独立数据库 + 只读凭据，只在终局评估阶段经显式配置访问 | `not_evaluated`（本轮未施工，见下） |
-| D7 | core 是否承担跨服务只读聚合 | **不承担**：黄金路径由 UI 直接消费各服务既有只读端点（core 的四族 AI 路由已是现成反代），core 不变成第二个编排者 | `not_evaluated`（F8 未施工，见下） |
+| D7 | core 是否承担跨服务只读聚合 | **不承担**：黄金路径由 UI 直接消费各服务既有只读端点（core 的四族 AI 路由已是现成反代），core 不变成第二个编排者 | 裁决已落地：UI `/research` 研究总览（run 台账 + 四类待办，三源独立成败）；J2–J5 活栈旅程 `not_evaluated` |
 | D8 | 三级 `not_evaluated` 口径 | 研究模拟 / 纸面 / 真钱三级分别定口径；真钱重开条件仍按 broker ADR-0003/0005 | done（口径与 F9 实现） |
 
 ### D1 · 期末强平与不可交易退出
@@ -66,10 +66,11 @@
 - **裁决**：隔离形态 = **独立数据库 + 只读凭据**，agent 只在终局评估阶段经显式配置访问；搜索期进程不得挂载该库。
 - **本轮未施工**：全历史试验账本（跨 run 分母）、经济维不再二次扣成本、探索 run 落库/列表/重启恢复已完成（F6），但 holdout 的库级隔离与终局评估流程尚未接线，标 `not_evaluated`。
 
-### D7 · 黄金路径归属（`not_evaluated`）
+### D7 · 黄金路径归属（`partial`）
 
 - **裁决**：core **不**新建跨服务只读聚合端点。黄金路径由 UI 直接消费各服务既有只读端点（core 的 AI 四族路由已是现成反代），避免 core 承担第二编排者角色。
-- **本轮未施工**：F8 的统一待办 / run 列表需要 UI 侧新页面与跨端点汇聚，依赖本记录 D3/D4/D7 均落地后另行立单，标 `not_evaluated`。
+- **已施工（F8-1 / F8-3）**：UI 新增 `/research` 研究总览，直接读三个只读源——agent 的 `GET /api/explore/runs`（run 台账）、agent 采纳台账（`/api/pipeline/calibration` 的 pending 条目）、core 的 `GET /api/review/pending`。四类待办（待审阅 / 待回填 / 待复核证据 / 待处理故障）各自独立成败，任一源失败只把该格标「—」；条目均带 `run_id` / `proposal_id` 并深链到 `/explore`、`/review`。
+- **未施工（`not_evaluated`）**：F8-2 的 J2–J5 活栈端到端旅程未执行（需要 core / agent / orchestration / analytics / paperday 同时在线逐条走查）。
 
 ### D8 · 三级风控口径
 
@@ -101,6 +102,7 @@
 | `go test ./internal/schema/... -count=1`（`DATA_TEST_DSN` 同上） | 0 | 表清单 35 张对账通过 |
 | `go test ./... -count=1 -p 1`（agent） | 0 | 全绿（无 DSN 的 DB 腿按设计 skip） |
 | `go test ./internal/httpapi/... ./internal/research/...`（orchestration） | 0 | 绿 |
-| `npx vitest run`（UI 三个改动文件） | 0 | 22 条绿 |
+| `npx vitest run`（UI 三个整改文件） | 0 | 22 条绿 |
+| `npx vitest run src/pages/ResearchOverview.test.ts src/components/layout/nav-labels.test.ts`（UI） | 0 | 13 条绿（F8 总览 4 条 + 导航同源 9 条） |
 | `npx vue-tsc --noEmit`（UI） | 0 | 类型检查通过 |
 | core 全量 DB 腿（`go run ./tools/ci/testrun`） | `not_evaluated` | 本轮未在隔离库跑全量；提交前按仓门禁另跑 |
