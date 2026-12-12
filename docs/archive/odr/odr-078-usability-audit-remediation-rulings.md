@@ -24,7 +24,7 @@
 | D2 | 收益基准与历史数字变化 | 以**期初资金**为分母；接受历史 run 的收益/风险数字变化，不并存新旧口径 | done（F2，含真实 run 前后差异报告；口径版本标注以 `shadow_spec` 载荷附加键 `metrics_basis` 落地，零契约变更） |
 | D3 | WFA 未知字段是否立即 fail-closed | 立即 fail-closed（严格解码 + 必填校验）；不保留宽松兼容分支 | done（F3） |
 | D4 | `definition_hash` 生成方与绑定 | 由 agent 生成，绑定「协议冻结值 + attempt params」的 canonical JSON SHA-256（64 位小写 hex）；orchestration 原样回执，客户端不一致即失败 | done（F4：contracts `v0.33.0` 收编 `DefinitionInput` / `ReplayRequest` / `ReplayReceipt`；agent 与 orchestration 委托同一实现；golden 冻结旧 hash 不漂移） |
-| D5 | 财务修订版本表 | 引入：主表加 `revision` / `first_announced` / `ingested_at`，并新增 append-only 账本 `market.stock_fundamentals_revisions`；主表仍是"最新版本"视图 | done（F5，含历史 universe 显式化：index_code 拒绝 + `/readyz` 标记） |
+| D5 | 财务修订版本表 | 引入：主表加 `revision` / `first_announced` / `ingested_at`，并新增 append-only 账本 `market.stock_fundamentals_revisions`；主表仍是"最新版本"视图 | done（F5，含历史 universe 显式化：index_code 拒绝 + `/readyz` 标记 + **结果级 `universe_provenance` 标注**（contracts `v0.34.0`，2026-12-13）） |
 | D6 | 终局 holdout 隔离形态 | 独立数据库 + 只读凭据，只在终局评估阶段经显式配置访问 | done：只读隔离原语 + `POST /api/research/terminal-eval`（显式触发 / 每 run 一次 / 独立 core 实例 / N 同源）；协议见 agent `docs/dataflow.md` §4.2 |
 | D7 | core 是否承担跨服务只读聚合 | **不承担**：黄金路径由 UI 直接消费各服务既有只读端点（core 的四族 AI 路由已是现成反代），core 不变成第二个编排者 | 裁决已落地：UI `/research` 研究总览（run 台账 + 四类待办，三源独立成败）；J2–J5 活栈旅程 2026-12-13 实跑 61/61 全绿 |
 | D8 | 三级 `not_evaluated` 口径 | 研究模拟 / 纸面 / 真钱三级分别定口径；真钱重开条件仍按 broker ADR-0003/0005 | done（口径 + F9 实现 + 订单账本对账） |
@@ -66,6 +66,7 @@
 - **裁决**：主表 `market.stock_fundamentals` 增加 `revision` / `first_announced` / `ingested_at`；新增 append-only `market.stock_fundamentals_revisions`（主键含 `revision`）。
 - 同参数重跑不产生新版本（逐字节幂等）；内容变更才 +1 并追加完整快照；`first_announced` 只在首次观测时落定。
 - 保留策略：账本暂不清理（体量 = 变更次数）；裁剪需另立单并同步 data 仓 `db-schema.md`。
+- **历史 universe 的结果级显式化（2026-12-13 收口）**：`index_code` 无成分读面时直接 `DATA_QUALITY` 拒绝；`/readyz` 报 `checks.universe_listing`；单次结果体再带 `universe_provenance`（`pool_source` `point_in_time`/`current` + `universe_size` / `windows` / `delisted` / `uncovered` + `degraded` / `reason`），由 core 在 run 起点落定、写路径与内存读路径同源。缺席 = 未标注（历史结果），**不得**读成 `current`。形状收编在 `tellurion-contracts:engine.UniverseProvenance`（`v0.34.0`，纯加法）；日历的 `as_of` / `fetched_at` 属进程级种子元数据，读面仍在 `GET /api/listing-windows/status`。
 - **历史 universe 的不可判性（已显式化）**：① 请求带 `index_code` 而生产侧没有区间成分读面时，`resolveRunUniverse` 直接 `DATA_QUALITY` 拒绝（错误文案要求改用 `stock_pool`），不再静默退化为「仅 StockPool」；② 上市窗口种子缺失时，`/readyz` 的 `checks.universe_listing` 报 `unavailable: ...unfiltered...`，与启动 ERROR 日志同口径，探针面不再显示成 `ok`。**未做**：把该状态塞进单次回测结果体——那要改 `contracts.BacktestResponse` 形状，本轮不动；跨版本对比时以 `/readyz` 与启动日志为证据。
 
 ### D6 · 终局 holdout（`done`）
@@ -110,7 +111,7 @@
 - 历史回测结果与本记录之前的结果**不可逐位比较**（F1 成交口径、F2 收益基准均变）。
 - 终局 holdout 结论只在部署侧提供隔离实例（`TERMINAL_EVAL_HOLDOUT_BACKTEST_URL` + `HOLDOUT_DATABASE_DSN`）时可产生；默认栈未配置时端点显式 503，不退化主库。
 - 黄金路径由 UI 直接消费各服务只读端点（D7），core 不做跨服务聚合。
-- 所有 `not_evaluated` 项（D5 universe 结果级标注）必须在后续单中显式跟踪，不得默认"已完成"；D2 / D6 已在本轮收口。
+- `not_evaluated` 清单已清零：D5 的 universe 结果级标注于 2026-12-13 落地（contracts `v0.34.0` + core 填值 + 护栏）；D2 / D6 已在本轮更早收口。
 
 ## Blocked evidence（2026-12-13，剩余项为何停在这里）
 
@@ -132,6 +133,10 @@
 | `go test ./... -count=1 -p 1`（agent） | 0 | 全绿（无 DSN 的 DB 腿按设计 skip） |
 | `TEST_DATABASE_DSN=… go test ./pkg/aistore/... -count=1 -p 1`（agent） | 0 | 含 holdout 真库腿：只读会话 + 写入 SQLSTATE 25006 拒绝 |
 | `go test ./internal/httpapi/... ./internal/research/...`（orchestration） | 0 | 绿 |
+| `go test ./... -count=1` + 四条 `tools/check_*`（contracts `ecfdc56`，tag `v0.34.0`） | 0 | D5 形状：导出面 1019 → 1020（+1 类型）、api-surface 1 行改 1 行增、conformance 必填数值登记 |
+| `python tools/check_contract_pin.py`（core） | 0 | 16 个 pin 全绿（core → `v0.34.0`，tag commit 是目标仓 main 祖先） |
+| `go test ./pkg/backtest ./pkg/backtest/state ./e2e/guard ./internal/repoguard -count=1`（`SKIP_DB_TESTS=1`） | 0 | D5 五条用例绿（无日历 → current+degraded；有日历 → point_in_time 且 windows/delisted/uncovered 实数；写路径/读路径同源；JSON 往返不丢） |
+| 破坏验证（`%TEMP%` 副本，3/3 红后弃副本） | 1→红 | M1 退化分支改报 `point_in_time` / M2 摘掉 `SetUniverseProvenance` / M3 读路径按当前种子重推，各自命中对应断言 |
 | `npx vitest run`（UI 三个整改文件） | 0 | 22 条绿 |
 | `npx vitest run src/pages/ResearchOverview.test.ts src/components/layout/nav-labels.test.ts`（UI） | 0 | 13 条绿（F8 总览 4 条 + 导航同源 9 条） |
 | `npx vue-tsc --noEmit`（UI） | 0 | 类型检查通过 |
