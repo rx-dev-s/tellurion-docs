@@ -162,7 +162,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F2 · CORE-RETURN-BASELINE（P1，轨道 A）
 
-**状态（2026-12-13）**：✅ **done（core）**，口径版本字段 `not_evaluated`。裁决见 ODR-078 D2：以 `initialCapital` 为分母、年化同口径；判据 `pkg/backtest/metrics/f2_basis_test.go`。
+**状态（2026-12-13）**：✅ **done（core）**，口径版本字段与真实 run 差异报告 `not_evaluated`。裁决见 ODR-078 D2：以 `initialCapital` 为分母、年化同口径；判据 `pkg/backtest/metrics/f2_basis_test.go` + `pkg/backtest/f2_fill_timing_test.go`（首日无成交两口径逐位相等、首日成交时首日权益分母被排除）。
 
 **目标**：总收益与风险指标以**期初现金**为基准，而不是"第一个记录点"。
 

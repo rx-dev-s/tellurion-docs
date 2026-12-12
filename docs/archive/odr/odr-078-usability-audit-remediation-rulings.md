@@ -40,7 +40,8 @@
 
 - **裁决**：`TotalReturn = (期末权益 − 期初资金) / 期初资金`，年化同口径；`initialCapital <= 0` 时才回落到首个权益点（防御性分支）。
 - 接受历史 run 数字变化；不并存两套口径——跨版本比较必须靠 provenance 标注口径版本。
-- **未完成**：`provenance` 的指标口径版本字段本轮未加，标 `not_evaluated`，后续单跟进。
+- **判据**：指标层 `f2_basis_test.go`；引擎层 `f2_fill_timing_test.go` 钉住「首日无成交 ⇒ 两种成交口径 TotalReturn/AnnualReturn 逐位相等」与「same_close 首日有成交 ⇒ 分母是期初资金，首日权益分母会得到不同数字」。
+- **未完成（`not_evaluated`）**：① provenance 的指标口径版本字段；② 对一批真实 run 的前后差异报告（需要真库历史 run，本轮未执行）。
 
 ### D3 · WFA 线上契约
 
