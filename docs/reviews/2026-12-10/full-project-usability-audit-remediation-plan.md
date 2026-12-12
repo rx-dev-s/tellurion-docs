@@ -275,7 +275,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F7 · ADOPTION-RESOLVE（P1，轨道 C）
 
-**状态（2026-12-13）**：✅ **done（agent + ui）**。`POST /api/pipeline/adoption/{proposal_id}/resolve` 一次性回填 `outcome_hit`（409 已回填 / 404 不存在）；UI 角标改「待复盘 / 待回填」并可筛选回填。
+**状态（2026-12-13）**：✅ **done（agent + ui）**。`POST /api/pipeline/adoption/{proposal_id}/resolve` 一次性回填 `outcome_hit`（409 已回填 / 404 不存在）；回填后 `/api/pipeline/calibration` 的 `sample_size` 增长有真库判据（`pkg/ai/adoption/calibration_integration_test.go`）；UI 角标改「待复盘 / 待回填」并可筛选回填，且明确「采纳只记账、不入策略库」。
 
 **目标**：采纳 → 结果回填 → 校准形成数据闭环。
 
