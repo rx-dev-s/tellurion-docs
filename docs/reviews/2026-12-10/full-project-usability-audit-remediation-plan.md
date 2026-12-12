@@ -162,7 +162,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F2 · CORE-RETURN-BASELINE（P1，轨道 A）
 
-**状态（2026-12-13）**：✅ **done（core）**，口径版本字段与真实 run 差异报告 `not_evaluated`。裁决见 ODR-078 D2：以 `initialCapital` 为分母、年化同口径；判据 `pkg/backtest/metrics/f2_basis_test.go` + `pkg/backtest/f2_fill_timing_test.go`（首日无成交两口径逐位相等、首日成交时首日权益分母被排除）。
+**状态（2026-12-13）**：✅ **done（core）**，provenance 口径版本字段 `not_evaluated`。裁决见 ODR-078 D2：以 `initialCapital` 为分母、年化同口径；判据 `pkg/backtest/metrics/f2_basis_test.go` + `pkg/backtest/f2_fill_timing_test.go`（首日无成交两口径逐位相等、首日成交时首日权益分母被排除）。**真实 run 前后差异报告已补跑**：`b5c14f2` vs 修复后 HEAD，22 只 / 2024-01-02–2026-12-01 真实行情、4 个 run 全 completed，收益差 −0.055pp ~ +0.294pp、成交笔数差 −12 ~ −1（明细见 ODR-078 Evidence 的 F2 表）。
 
 **目标**：总收益与风险指标以**期初现金**为基准，而不是"第一个记录点"。
 
@@ -307,7 +307,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F9 · RISK-EXECUTION-RECOVERY（P1，真钱前置，轨道 D）
 
-**状态（2026-12-13）**：✅ **done（core + ui）**，账本对账 `not_evaluated`。裁决见 ODR-078 D8：手工单文案按 preset 订正、`client_order_id` 经 context 贯穿 broker、**提交 unknown 后按同一键查单可恢复（200 + `recovered:true`，查不到仍 503）**、紧急清仓 `skipped` 非空返回 409 + `partial_failure`；三级口径已成文。**未做**：独立本地订单账本 vs broker 快照的对账（当前进程内缓存不是账本）。
+**状态（2026-12-13）**：✅ **done（core + ui）**。裁决见 ODR-078 D8：手工单文案按 preset 订正、`client_order_id` 经 context 贯穿 broker、**提交 unknown 后按同一键查单可恢复（200 + `recovered:true`，查不到仍 503）**、紧急清仓 `skipped` 非空返回 409 + `partial_failure`；三级口径已成文。**订单账本对账已施工**：`quant.order_ledger`（Migration 086）只追加记录四类事件，`GET /api/execution/ledger` 读面 + `POST /api/execution/ledger/reconcile` 按 `client_order_id` 逐条查 broker，状态不一致才追加 `reconciled`；判据见 `handlers_execution_ledger_test.go` 与 `pkg/storage/order_ledger_test.go`。
 
 **目标**：按 研究模拟 / 纸面 / 真钱 三级明确 `not_evaluated` 的安全口径，并补齐订单幂等与恢复。
 

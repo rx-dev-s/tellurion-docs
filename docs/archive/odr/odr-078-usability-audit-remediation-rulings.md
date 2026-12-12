@@ -21,13 +21,13 @@
 | # | 议题 | 裁决 | 落地状态（2026-12-13） |
 |---|---|---|---|
 | D1 | 期末强平遇跌停 / 无价 | 不伪造价格与成交：保留持仓、按最后可交易收盘价盯市，并记 run 级诊断；不新增 contracts `invalid_reasons` 码 | done（F1） |
-| D2 | 收益基准与历史数字变化 | 以**期初资金**为分母；接受历史 run 的收益/风险数字变化，不并存新旧口径 | done（F2）；口径版本字段未施工，标 `not_evaluated` |
+| D2 | 收益基准与历史数字变化 | 以**期初资金**为分母；接受历史 run 的收益/风险数字变化，不并存新旧口径 | done（F2，含真实 run 前后差异报告）；口径版本字段未施工，标 `not_evaluated` |
 | D3 | WFA 未知字段是否立即 fail-closed | 立即 fail-closed（严格解码 + 必填校验）；不保留宽松兼容分支 | done（F3） |
 | D4 | `definition_hash` 生成方与绑定 | 由 agent 生成，绑定「协议冻结值 + attempt params」的 canonical JSON SHA-256（64 位小写 hex）；orchestration 原样回执，客户端不一致即失败 | done（F4） |
 | D5 | 财务修订版本表 | 引入：主表加 `revision` / `first_announced` / `ingested_at`，并新增 append-only 账本 `market.stock_fundamentals_revisions`；主表仍是"最新版本"视图 | done（F5，含历史 universe 显式化：index_code 拒绝 + `/readyz` 标记） |
 | D6 | 终局 holdout 隔离形态 | 独立数据库 + 只读凭据，只在终局评估阶段经显式配置访问 | partial：只读隔离原语已交付并自证；终局评估流程 `not_evaluated`（见下） |
 | D7 | core 是否承担跨服务只读聚合 | **不承担**：黄金路径由 UI 直接消费各服务既有只读端点（core 的四族 AI 路由已是现成反代），core 不变成第二个编排者 | 裁决已落地：UI `/research` 研究总览（run 台账 + 四类待办，三源独立成败）；J2–J5 活栈旅程 `not_evaluated` |
-| D8 | 三级 `not_evaluated` 口径 | 研究模拟 / 纸面 / 真钱三级分别定口径；真钱重开条件仍按 broker ADR-0003/0005 | done（口径与 F9 实现） |
+| D8 | 三级 `not_evaluated` 口径 | 研究模拟 / 纸面 / 真钱三级分别定口径；真钱重开条件仍按 broker ADR-0003/0005 | done（口径 + F9 实现 + 订单账本对账） |
 
 ### D1 · 期末强平与不可交易退出
 
@@ -41,7 +41,8 @@
 - **裁决**：`TotalReturn = (期末权益 − 期初资金) / 期初资金`，年化同口径；`initialCapital <= 0` 时才回落到首个权益点（防御性分支）。
 - 接受历史 run 数字变化；不并存两套口径——跨版本比较必须靠 provenance 标注口径版本。
 - **判据**：指标层 `f2_basis_test.go`；引擎层 `f2_fill_timing_test.go` 钉住「首日无成交 ⇒ 两种成交口径 TotalReturn/AnnualReturn 逐位相等」与「same_close 首日有成交 ⇒ 分母是期初资金，首日权益分母会得到不同数字」。
-- **未完成（`not_evaluated`）**：① provenance 的指标口径版本字段；② 对一批真实 run 的前后差异报告（需要真库历史 run，本轮未执行）。
+- **真实 run 前后差异（2026-12-13 补跑）**：本机 `tellurion` 库 `market.ohlcv_daily_qfq`（22 只 / 2024-01-02–2026-12-01，9,781 行）上，用 `b5c14f2`（旧口径基线）与修复后 HEAD 各跑同一 harness（`-tags=f2diff`，真实引擎 + 本地风控 + 同一组策略参数），4 个 run 全部 `completed`；收益差 −0.055pp ~ +0.294pp、成交笔数差 −12 ~ −1，方向和量级都与「期初资金分母 + 可交易性退出」两项修复一致。明细见下方 Evidence 的 F2 表。
+- **未完成（`not_evaluated`）**：provenance 的指标口径版本字段（对新旧 run 数字共存的显式标注；真实 run 差异报告已于 2026-12-13 补跑，见上）。
 
 ### D3 · WFA 线上契约
 
@@ -87,7 +88,7 @@
 - 结果 unknown：提交超时/通道不可用时，core 按同一 `client_order_id` 查单；命中返回 **200 + `recovered:true`**（旧单，不是新成交），查不到仍是 503——不把「不知道」包装成成功。
 - 紧急清仓部分失败：`skipped` 非空返回 **409 + `partial_failure`**，调用方不能只看状态码就以为全平。
 - 流动性门"不在适用集、不阻塞下单"的现有口径保留，但只在研究模拟与纸面级别成立；真钱级别按 veto 处理（随真钱重开条件一并复核）。
-- **未做（`not_evaluated`）**：独立本地订单账本与 broker 快照的对账（当前只有进程内订单缓存，不是可对账的账本）。
+- 订单账本（2026-12-13 已施工）：`quant.order_ledger`（core Migration 086）只追加记录 `submitted` / `unknown_recovered` / `emergency_flatten` / `reconciled` 四类事件；读面 `GET /api/execution/ledger`，对账 `POST /api/execution/ledger/reconcile` 按 `client_order_id` 逐条查 broker，状态不一致才追加 `reconciled` 事件。账本写失败只记日志、不阻塞下单；未装配时两端点显式 503。实现与测试见 core `pkg/persistence/order_ledger.go`、`pkg/storage/order_ledger.go`、`cmd/analysis/handlers_execution_ledger_test.go`。
 
 ## Consequences
 
@@ -101,8 +102,6 @@
 | 剩余项 | 阻塞证据 | 解除条件 |
 |---|---|---|
 | F8-2 J2–J5 活栈旅程 | 规划写的 "J2–J5" 在工作区任何文档中都没有定义（`tellurion-docs` / `tellurion-ui:docs/design/user-flows.md` / `redesign/02-flows.md` 均无 J 编号旅程；审计 §4.1 只留下 `j2-*` 证据文件名）；本机 Docker daemon 不可用（`docker version` 连不上 `dockerDesktopLinuxEngine`） | 提供 J2–J5 旅程定义 + 起 5 服务活栈（或在 `E2E_REQUIRE_STACK=1` 下提供隔离栈） |
-| F2 真实 run 差异报告 | 本地 `tellurion` 库没有 `quant.backtest_results`（只有 `run_provenance` 等），没有可重算的历史 run；跨版本旧实现已删除 | 提供一批旧口径 run 的权益序列/指标快照，或授权重跑基线 |
-| F9 本地账本对账 | 当前没有任何持久化订单账本，只有进程内缓存；新增账本属于 schema 变更（各仓 AGENTS 的 Ask First） | 批准新增订单账本表/迁移，并定义与 broker 快照的对账口径 |
 | F6 终局评估流程 | holdout 只读隔离原语已交付，但「何时评估、评估什么、预算与统计 N 同源」没有产品定义 | 给出终局评估协议（输入、判定、与搜索期预算的关系） |
 | F4 replay schema 收编 contracts | 需要 `tellurion-contracts` 新版本 + 三仓 pin 升级（禁 `replace`） | 授权 contracts 发版并在三仓同步 pin |
 
@@ -123,4 +122,24 @@
 | `npx vitest run`（UI 三个整改文件） | 0 | 22 条绿 |
 | `npx vitest run src/pages/ResearchOverview.test.ts src/components/layout/nav-labels.test.ts`（UI） | 0 | 13 条绿（F8 总览 4 条 + 导航同源 9 条） |
 | `npx vue-tsc --noEmit`（UI） | 0 | 类型检查通过 |
+| `go test ./pkg/storage -run TestOrderLedger -count=1`（core） | 0 | F9：DDL 注册进迁移序列、非法事件先校验后 I/O |
+| `go test ./cmd/analysis -run 'Ledger' -count=1`（`SKIP_DB_TESTS=1`） | 0 | F9：submitted / unknown_recovered / emergency_flatten / reconciled 四类事件与未接线 503 |
+| `psql` 手工验证 `quant.order_ledger` DDL + `DISTINCT ON` 取最新（`tellurion_test`） | 0 | 同一 client_order_id 返回 reconciled（最新），另一键返回 submitted |
 | core 全量 DB 腿（`go run ./tools/ci/testrun`） | `not_evaluated` | 本轮未在隔离库跑全量；提交前按仓门禁另跑 |
+
+### F2 真实 run 前后差异（2026-12-13）
+
+口径：`F2_DIFF_DSN` 指向本机 `tellurion` 库；旧端 = worktree `b5c14f2`，新端 = 修复后 HEAD；同一 harness（`-tags=f2diff`）、同一策略参数、`initial_capital=1,000,000`、窗口 2024-01-02–2026-12-01、本地风控、`SetParallelWorkers(1)`；两端 4 个 run 均 `status=completed`、权益点 486。
+
+| 策略 | 池 | 口径 | TotalReturn | Sharpe | MaxDrawdown | WinRate | 成交笔数 |
+|---|---|---|---|---|---|---|---|
+| momentum | 5 只 | 旧（b5c14f2） | −1.5618% | −3.4758 | −2.1109% | 38.14% | 97 |
+| momentum | 5 只 | 新（HEAD） | −1.6167% | −3.3696 | −2.1655% | 38.54% | 96 |
+| momentum | 22 只 | 旧 | +1.7187% | −0.5282 | −3.8770% | 47.66% | 256 |
+| momentum | 22 只 | 新 | +1.6745% | −0.5337 | −3.9589% | 49.18% | 244 |
+| bollinger_mr | 5 只 | 旧 | −0.2725% | −2.3101 | −1.7112% | 43.94% | 66 |
+| bollinger_mr | 5 只 | 新 | −0.2649% | −2.3072 | −1.7037% | 43.75% | 64 |
+| bollinger_mr | 22 只 | 旧 | +3.4435% | −0.2655 | −3.6196% | 49.77% | 221 |
+| bollinger_mr | 22 只 | 新 | +3.7372% | −0.2343 | −3.5711% | 49.53% | 212 |
+
+结论：两端全部跑完，差异方向与「期初资金分母 + 退出可交易性（不可交易顺延）」两项修复一致；历史结果与此前版本不可逐位比较，已在 Consequences 登记。harness 与 worktree 为一次性证据，未入库。
