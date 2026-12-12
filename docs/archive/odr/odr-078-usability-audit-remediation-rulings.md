@@ -141,7 +141,7 @@
 | `npx playwright test tests/backtest-engine.spec.ts tests/walkforward-batch.spec.ts`（原生活栈：core `:8085` + orchestration `:8088` + core worker + broker `:8091` + risk `:8089` + UI `:5173`） | 0 | F8-2 J2 32/32 + J5 4/4 = **36 passed**（1.4m；异步 run 经编排落库、provenance 三 hash 上屏） |
 | `npx playwright test tests/data-sync.spec.ts`（data service 指向隔离库 `tellurion_e2e_data`） | 0 | F8-2 J3 **8 passed**（17.4s；含作业终态、SSE 进度、取消/重试）。共享开发库首跑 6/8 的主键内容冲突见 D7 记录 |
 | `npx playwright test tests/explore-verdict.spec.ts tests/review-desk.spec.ts`（原生活栈，agent `RATE_LIMIT_PER_MINUTE=100000`） | 0 | F8-2 J4 3 + **14 passed**（含真栈采纳写入 → 台账回读 → run/seq/实验坐标回溯、导出 HTML、缺字段「未登记」） |
-| core 全量 DB 腿（`go run ./tools/ci/testrun`） | `not_evaluated` | 本轮未在隔离库跑全量；提交前按仓门禁另跑 |
+| `go run ./tools/ci/testrun`（core，`8bef7f1`） | 0 | 全量 `go test ./... -count=1 -race` 于临时库 `tellurion_test_20261212T210251` 全绿；覆盖率总量 **76.9%** ≥ 67%、`pkg/backtest` **82.9%** ≥ 77，临时库已 DROP |
 
 ### F2 真实 run 前后差异（2026-12-13）
 
