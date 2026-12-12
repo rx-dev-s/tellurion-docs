@@ -136,7 +136,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F1 · CORE-EXIT-FILL-REALISM（P0，轨道 A）
 
-**状态（2026-12-13）**：✅ **done（core）**。裁决见 [ODR-078](../../archive/odr/odr-078-usability-audit-remediation-rulings.md) D1：不可交易顺延 / 期末保留持仓并记 `unclosedAtEnd`，删除 `pos.CurrentPrice` 兜底；判据 `pkg/backtest/engine_f1_exit_tradability_test.go`（含停牌+T+1 组合、跌停顺延次日成交、零量不成交、源码守卫）。**未做**：真实 run 的前后差异报告（需真库历史 run，`not_evaluated`）。
+**状态（2026-12-13）**：✅ **done（core）**。裁决见 [ODR-078](../../archive/odr/odr-078-usability-audit-remediation-rulings.md) D1：不可交易顺延 / 期末保留持仓并记 `unclosedAtEnd`，删除 `pos.CurrentPrice` 兜底；判据 `pkg/backtest/engine_f1_exit_tradability_test.go`（含停牌+T+1 组合、跌停顺延次日成交、零量不成交、源码守卫）。**真实 run 前后差异报告**：由 F2 的 `b5c14f2` vs 修复后 HEAD 四个真实 run 报告一并覆盖（同一批 run 同时含 F1 成交口径与 F2 收益基准两项修复，收益差 −0.055pp ~ +0.294pp、成交笔数差 −12 ~ −1；明细见 ODR-078 Evidence 的 F2 表），不再单列未做项。
 
 **目标**：所有退出路径（止损、止盈、期末强平、摘牌强平、执行算法子单）共用同一套可交易性与成交时点判定。
 
@@ -162,7 +162,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F2 · CORE-RETURN-BASELINE（P1，轨道 A）
 
-**状态（2026-12-13）**：✅ **done（core）**，provenance 口径版本字段 `not_evaluated`。裁决见 ODR-078 D2：以 `initialCapital` 为分母、年化同口径；判据 `pkg/backtest/metrics/f2_basis_test.go` + `pkg/backtest/f2_fill_timing_test.go`（首日无成交两口径逐位相等、首日成交时首日权益分母被排除）。**真实 run 前后差异报告已补跑**：`b5c14f2` vs 修复后 HEAD，22 只 / 2024-01-02–2026-12-01 真实行情、4 个 run 全 completed，收益差 −0.055pp ~ +0.294pp、成交笔数差 −12 ~ −1（明细见 ODR-078 Evidence 的 F2 表）。
+**状态（2026-12-13）**：✅ **done（core + orchestration）**，口径版本标注已落地。裁决见 ODR-078 D2：以 `initialCapital` 为分母、年化同口径；判据 `pkg/backtest/metrics/f2_basis_test.go` + `pkg/backtest/f2_fill_timing_test.go`（首日无成交两口径逐位相等、首日成交时首日权益分母被排除）。**口径版本**：`shadow_spec` 证据载荷的附加键 `metrics_basis`（`init_capital_v2` / `first_equity_fallback_v1`），零契约变更、未登记值 400 且不入账；sync-only run 无标注的边界见 ODR-078 D2。**真实 run 前后差异报告已补跑**：`b5c14f2` vs 修复后 HEAD，22 只 / 2024-01-02–2026-12-01 真实行情、4 个 run 全 completed，收益差 −0.055pp ~ +0.294pp、成交笔数差 −12 ~ −1（明细见 ODR-078 Evidence 的 F2 表）。
 
 **目标**：总收益与风险指标以**期初现金**为基准，而不是"第一个记录点"。
 
