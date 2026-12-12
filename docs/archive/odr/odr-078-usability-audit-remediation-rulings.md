@@ -21,7 +21,7 @@
 | # | 议题 | 裁决 | 落地状态（2026-12-13） |
 |---|---|---|---|
 | D1 | 期末强平遇跌停 / 无价 | 不伪造价格与成交：保留持仓、按最后可交易收盘价盯市，并记 run 级诊断；不新增 contracts `invalid_reasons` 码 | done（F1） |
-| D2 | 收益基准与历史数字变化 | 以**期初资金**为分母；接受历史 run 的收益/风险数字变化，不并存新旧口径 | done（F2，含真实 run 前后差异报告）；口径版本字段未施工，标 `not_evaluated` |
+| D2 | 收益基准与历史数字变化 | 以**期初资金**为分母；接受历史 run 的收益/风险数字变化，不并存新旧口径 | done（F2，含真实 run 前后差异报告；口径版本标注以 `shadow_spec` 载荷附加键 `metrics_basis` 落地，零契约变更） |
 | D3 | WFA 未知字段是否立即 fail-closed | 立即 fail-closed（严格解码 + 必填校验）；不保留宽松兼容分支 | done（F3） |
 | D4 | `definition_hash` 生成方与绑定 | 由 agent 生成，绑定「协议冻结值 + attempt params」的 canonical JSON SHA-256（64 位小写 hex）；orchestration 原样回执，客户端不一致即失败 | done（F4：contracts `v0.33.0` 收编 `DefinitionInput` / `ReplayRequest` / `ReplayReceipt`；agent 与 orchestration 委托同一实现；golden 冻结旧 hash 不漂移） |
 | D5 | 财务修订版本表 | 引入：主表加 `revision` / `first_announced` / `ingested_at`，并新增 append-only 账本 `market.stock_fundamentals_revisions`；主表仍是"最新版本"视图 | done（F5，含历史 universe 显式化：index_code 拒绝 + `/readyz` 标记） |
@@ -42,7 +42,12 @@
 - 接受历史 run 数字变化；不并存两套口径——跨版本比较必须靠 provenance 标注口径版本。
 - **判据**：指标层 `f2_basis_test.go`；引擎层 `f2_fill_timing_test.go` 钉住「首日无成交 ⇒ 两种成交口径 TotalReturn/AnnualReturn 逐位相等」与「same_close 首日有成交 ⇒ 分母是期初资金，首日权益分母会得到不同数字」。
 - **真实 run 前后差异（2026-12-13 补跑）**：本机 `tellurion` 库 `market.ohlcv_daily_qfq`（22 只 / 2024-01-02–2026-12-01，9,781 行）上，用 `b5c14f2`（旧口径基线）与修复后 HEAD 各跑同一 harness（`-tags=f2diff`，真实引擎 + 本地风控 + 同一组策略参数），4 个 run 全部 `completed`；收益差 −0.055pp ~ +0.294pp、成交笔数差 −12 ~ −1，方向和量级都与「期初资金分母 + 可交易性退出」两项修复一致。明细见下方 Evidence 的 F2 表。
-- **未完成（`not_evaluated`）**：provenance 的指标口径版本字段（对新旧 run 数字共存的显式标注；真实 run 差异报告已于 2026-12-13 补跑，见上）。
+- **口径版本标注（2026-12-13 补做，方案 A：零契约变更）**：`contracts.run.ProvenanceView` 十五字段冻结、`run.run_evidence` 的 kind 白名单要迁移、`run_artifacts` 增列要评审——三者任一都不该为「加一个标签」而动。改用**既有 `shadow_spec` 证据载荷的附加键**：
+  - 枚举（两仓各自声明，本节为唯一裁决源）：`init_capital_v2`（分母 = 初始资金，默认）与 `first_equity_fallback_v1`（`initial_capital <= 0` 回退首个权益点；core 的正常提交路径要求正本金，故它只可能来自历史 run 或非常规入口）。
+  - 写入链：core `pkg/backtest/metrics.BasisForInitialCapital` → `internal/orchestrationworker` 完成上报携带 `metrics_basis` → orchestration `POST /api/runs/jobs/{id}/result` 把它并入 `shadow_spec` 载荷后落 `kind=shadow_spec` 证据（`Canonicalize` 保留未知键、`validateShadowSpecPayload` 校验枚举，未登记值 **400 且不入账**）。
+  - 读面：既有 `GET /api/runs/{id}/evidence`；载荷里**缺该键 = 未评估**，不补默认值。
+  - **边界（如实登记）**：`POST /api/backtest` 同步路径不写编排证据，因此 sync-only run 没有该标注；本方案只覆盖经编排的 run，不声称全覆盖。
+  - **判据**：core `pkg/backtest/metrics/basis_test.go`（正/零/负/极小正数四例 + 两标签必须不同）；orchestration `internal/httpapi/workers_test.go`（合格上报载荷含 `metrics_basis`；未登记版本 400 且证据 0 行）。
 
 ### D3 · WFA 线上契约
 
@@ -63,11 +68,13 @@
 - 保留策略：账本暂不清理（体量 = 变更次数）；裁剪需另立单并同步 data 仓 `db-schema.md`。
 - **历史 universe 的不可判性（已显式化）**：① 请求带 `index_code` 而生产侧没有区间成分读面时，`resolveRunUniverse` 直接 `DATA_QUALITY` 拒绝（错误文案要求改用 `stock_pool`），不再静默退化为「仅 StockPool」；② 上市窗口种子缺失时，`/readyz` 的 `checks.universe_listing` 报 `unavailable: ...unfiltered...`，与启动 ERROR 日志同口径，探针面不再显示成 `ok`。**未做**：把该状态塞进单次回测结果体——那要改 `contracts.BacktestResponse` 形状，本轮不动；跨版本对比时以 `/readyz` 与启动日志为证据。
 
-### D6 · 终局 holdout（`partial`）
+### D6 · 终局 holdout（`done`）
 
 - **裁决**：隔离形态 = **独立数据库 + 只读凭据**，agent 只在终局评估阶段经显式配置访问；搜索期进程不得挂载该库。
 - **已施工**：`aistore.OpenHoldoutReadOnly` 只接受 `HOLDOUT_DATABASE_DSN`（不跟随主库 DSN），连接会话强制 `default_transaction_read_only=on` 并读回校验；真库用例证明 DDL/写入被数据库以 SQLSTATE `25006` 拒绝（`TestOpenHoldoutReadOnly_EnforcesReadOnly`）。F6 另三项（跨 run 分母、经济维、run 落库/恢复）已 done。
-- **未施工（`not_evaluated`）**：终局评估流程本身——何时开 holdout、评估什么、预算与统计 N 如何与搜索期同源；在它落地前不得声称「holdout 已闭环」。
+- **终局评估流程（F6 已闭环，协议见 agent `docs/dataflow.md` §4.2）**：`POST /api/research/terminal-eval` 只向 `TERMINAL_EVAL_HOLDOUT_BACKTEST_URL` 指向的独立 core 实例提交回测，未配置 **503 不退化主库**；仅 `completed` + `admitted` 的 run 可由人显式触发且**每 run 一次**（409）；评估前后都读全历史试验分母并以 `dataset_split=hold` + `params.trial_kind=terminal` 落行；判定只记录指标，准入仍由人回填采纳台账。
+- **接线（2026-12-13 补做）**：core 对 `POST /api/research/terminal-eval` 做**单条精确反代**（不并入 `/api/research/*` 通配——该前缀归 orchestration 研究账本），并登记 route policy（trader 档）、`docs/openapi.yaml` 与 `docs/SPEC.md` 反代段；部署侧在基础 `docker-compose.yml` 的 `ai-service.environment` 以 `${VAR:-}` 空默认声明 `TERMINAL_EVAL_HOLDOUT_BACKTEST_URL` / `HOLDOUT_DATABASE_DSN`（默认空 = 503，理由写在 `deploy/README.md`）；UI 研究总览的 run 表新增「终局评估」入口（仅 completed + admitted，锁定口径取参数锁定档案，缺档案在本地拦下），结果与错误按 run 行内展示。
+- **判据**：agent `cmd/ai/handlers_terminal_eval_test.go`（未配置 503 / 非 completed 409 / 未采纳 409 / 重复 409 / N 同源）；core `cmd/analysis/handlers_ai_proxy_test.go::TestAIProxy_TerminalEvalIsExactPath`（方法+路径+载荷原样转发，且 `/api/research/runs` **不**被反代）；UI `web/src/pages/ResearchOverview.test.ts`（入口可见性 / 缺锁定禁用 / 精确 payload / 502 body 文案）。
 
 ### D7 · 黄金路径归属（`done`）
 
@@ -101,9 +108,9 @@
 ## Consequences
 
 - 历史回测结果与本记录之前的结果**不可逐位比较**（F1 成交口径、F2 收益基准均变）。
-- 研究 replay 的多试次数与 holdout 结论在 D6 落地前仍不作对外声明。
-- 黄金路径在 D7 落地前不由 core 聚合；UI 侧汇聚页另行立单。
-- 所有 `not_evaluated` 项（D2 provenance 版本、D5 universe 结果级标注、D6 holdout）必须在后续单中显式跟踪，不得默认"已完成"。
+- 终局 holdout 结论只在部署侧提供隔离实例（`TERMINAL_EVAL_HOLDOUT_BACKTEST_URL` + `HOLDOUT_DATABASE_DSN`）时可产生；默认栈未配置时端点显式 503，不退化主库。
+- 黄金路径由 UI 直接消费各服务只读端点（D7），core 不做跨服务聚合。
+- 所有 `not_evaluated` 项（D5 universe 结果级标注）必须在后续单中显式跟踪，不得默认"已完成"；D2 / D6 已在本轮收口。
 
 ## Blocked evidence（2026-12-13，剩余项为何停在这里）
 
@@ -142,6 +149,10 @@
 | `npx playwright test tests/data-sync.spec.ts`（data service 指向隔离库 `tellurion_e2e_data`） | 0 | F8-2 J3 **8 passed**（17.4s；含作业终态、SSE 进度、取消/重试）。共享开发库首跑 6/8 的主键内容冲突见 D7 记录 |
 | `npx playwright test tests/explore-verdict.spec.ts tests/review-desk.spec.ts`（原生活栈，agent `RATE_LIMIT_PER_MINUTE=100000`） | 0 | F8-2 J4 3 + **14 passed**（含真栈采纳写入 → 台账回读 → run/seq/实验坐标回溯、导出 HTML、缺字段「未登记」） |
 | `go run ./tools/ci/testrun`（core，`8bef7f1`） | 0 | 全量 `go test ./... -count=1 -race` 于临时库 `tellurion_test_20261212T210251` 全绿；覆盖率总量 **76.9%** ≥ 67%、`pkg/backtest` **82.9%** ≥ 77，临时库已 DROP |
+| `go test ./internal/orchestrationworker/... ./pkg/backtest/metrics/... -count=1`（core） | 0 | D2-A：口径版本两枚举 + 正/零/负/极小正数四例；完成上报携带 `metrics_basis` |
+| `go test ./internal/httpapi/... ./internal/queue/... -count=1`（orchestration） | 0 | D2-A：合格上报的 `shadow_spec` 载荷含 `metrics_basis`；未登记版本 400 且证据 0 行 |
+| `go test ./cmd/analysis -run 'TestRoutePolicy_CoversEveryMutatingRoute\|TestRouteContract_\|TestAIProxy' -count=1`（core） | 0 | D6 接线：精确反代同时登记 route policy 与 openapi（双向对拍绿），且 `/api/research/runs` 不被反代 |
+| `npx vitest run src/pages/ResearchOverview.test.ts` + `npm run typecheck`（UI） | 0 | D6 UI：入口仅 completed+admitted、缺锁定禁用提交、精确 payload、502 body 文案；8 条绿 |
 
 ### F2 真实 run 前后差异（2026-12-13）
 
