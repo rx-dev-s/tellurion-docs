@@ -307,7 +307,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F9 · RISK-EXECUTION-RECOVERY（P1，真钱前置，轨道 D）
 
-**状态（2026-12-13）**：✅ **done（core + ui）**。裁决见 ODR-078 D8：手工单文案按 preset 订正、`client_order_id` 经 context 贯穿 broker、紧急清仓 `skipped` 非空返回 409 + `partial_failure`；三级口径已成文。
+**状态（2026-12-13）**：✅ **done（core + ui）**，账本对账 `not_evaluated`。裁决见 ODR-078 D8：手工单文案按 preset 订正、`client_order_id` 经 context 贯穿 broker、**提交 unknown 后按同一键查单可恢复（200 + `recovered:true`，查不到仍 503）**、紧急清仓 `skipped` 非空返回 409 + `partial_failure`；三级口径已成文。**未做**：独立本地订单账本 vs broker 快照的对账（当前进程内缓存不是账本）。
 
 **目标**：按 研究模拟 / 纸面 / 真钱 三级明确 `not_evaluated` 的安全口径，并补齐订单幂等与恢复。
 
