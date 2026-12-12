@@ -254,7 +254,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F6 · RESEARCH-TRIAL-LEDGER（P1，轨道 C）
 
-**状态（2026-12-13）**：**partial**。全历史试验账本（跨 run 分母）、经济维不二次扣成本、探索 run 落库/列表/重启收尸均 ✅ done；**终局 holdout 隔离原语已交付**：`aistore.OpenHoldoutReadOnly` 只认独立 `HOLDOUT_DATABASE_DSN`，会话钉 `default_transaction_read_only=on` 并以 SQLSTATE 25006 拒绝写入（真库用例）；**终局评估流程本身未接线**（何时评估、预算与统计 N 同源），裁决见 ODR-078 D6。
+**状态（2026-12-13）**：✅ **done（agent + core 装配）**。全历史试验账本（跨 run 分母）、经济维不二次扣成本、探索 run 落库/列表/重启收尸均 ✅；**终局 holdout 已闭环**：`aistore.OpenHoldoutReadOnly` 只认独立 `HOLDOUT_DATABASE_DSN`（会话钉 `default_transaction_read_only=on`，SQLSTATE 25006 拒绝写入，真库用例），`POST /api/research/terminal-eval` 只向 `TERMINAL_EVAL_HOLDOUT_BACKTEST_URL` 指向的独立 core 实例提交回测（未配置 503、不退化主库），仅 `completed`+`admitted` 的 run 可由人显式触发且每 run 一次（409），评估前后都读 `ExperimentTrialStats(ctx,"")` 全历史分母并以 `dataset_split=hold` + `params.trial_kind=terminal` 落行；判定只记录指标，准入仍由人按采纳台账回填。裁决见 ODR-078 D6，协议见 agent `docs/dataflow.md` §4.2。
 
 **目标**：让"概率 / 六维裁决"的分母覆盖全部尝试，并有一个从未参与搜索的最终 holdout。
 

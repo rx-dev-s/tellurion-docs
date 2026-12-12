@@ -25,7 +25,7 @@
 | D3 | WFA 未知字段是否立即 fail-closed | 立即 fail-closed（严格解码 + 必填校验）；不保留宽松兼容分支 | done（F3） |
 | D4 | `definition_hash` 生成方与绑定 | 由 agent 生成，绑定「协议冻结值 + attempt params」的 canonical JSON SHA-256（64 位小写 hex）；orchestration 原样回执，客户端不一致即失败 | done（F4） |
 | D5 | 财务修订版本表 | 引入：主表加 `revision` / `first_announced` / `ingested_at`，并新增 append-only 账本 `market.stock_fundamentals_revisions`；主表仍是"最新版本"视图 | done（F5，含历史 universe 显式化：index_code 拒绝 + `/readyz` 标记） |
-| D6 | 终局 holdout 隔离形态 | 独立数据库 + 只读凭据，只在终局评估阶段经显式配置访问 | partial：只读隔离原语已交付并自证；终局评估流程 `not_evaluated`（见下） |
+| D6 | 终局 holdout 隔离形态 | 独立数据库 + 只读凭据，只在终局评估阶段经显式配置访问 | done：只读隔离原语 + `POST /api/research/terminal-eval`（显式触发 / 每 run 一次 / 独立 core 实例 / N 同源）；协议见 agent `docs/dataflow.md` §4.2 |
 | D7 | core 是否承担跨服务只读聚合 | **不承担**：黄金路径由 UI 直接消费各服务既有只读端点（core 的四族 AI 路由已是现成反代），core 不变成第二个编排者 | 裁决已落地：UI `/research` 研究总览（run 台账 + 四类待办，三源独立成败）；J2–J5 活栈旅程 `not_evaluated` |
 | D8 | 三级 `not_evaluated` 口径 | 研究模拟 / 纸面 / 真钱三级分别定口径；真钱重开条件仍按 broker ADR-0003/0005 | done（口径 + F9 实现 + 订单账本对账） |
 
@@ -102,7 +102,6 @@
 | 剩余项 | 阻塞证据 | 解除条件 |
 |---|---|---|
 | F8-2 J2–J5 活栈旅程 | 规划写的 "J2–J5" 在工作区任何文档中都没有定义（`tellurion-docs` / `tellurion-ui:docs/design/user-flows.md` / `redesign/02-flows.md` 均无 J 编号旅程；审计 §4.1 只留下 `j2-*` 证据文件名）；本机 Docker daemon 不可用（`docker version` 连不上 `dockerDesktopLinuxEngine`） | 提供 J2–J5 旅程定义 + 起 5 服务活栈（或在 `E2E_REQUIRE_STACK=1` 下提供隔离栈） |
-| F6 终局评估流程 | holdout 只读隔离原语已交付，但「何时评估、评估什么、预算与统计 N 同源」没有产品定义 | 给出终局评估协议（输入、判定、与搜索期预算的关系） |
 | F4 replay schema 收编 contracts | 需要 `tellurion-contracts` 新版本 + 三仓 pin 升级（禁 `replace`） | 授权 contracts 发版并在三仓同步 pin |
 
 ## Evidence（2026-12-13 实跑）
@@ -125,6 +124,9 @@
 | `go test ./pkg/storage -run TestOrderLedger -count=1`（core） | 0 | F9：DDL 注册进迁移序列、非法事件先校验后 I/O |
 | `go test ./cmd/analysis -run 'Ledger' -count=1`（`SKIP_DB_TESTS=1`） | 0 | F9：submitted / unknown_recovered / emergency_flatten / reconciled 四类事件与未接线 503 |
 | `psql` 手工验证 `quant.order_ledger` DDL + `DISTINCT ON` 取最新（`tellurion_test`） | 0 | 同一 client_order_id 返回 reconciled（最新），另一键返回 submitted |
+| `go test ./cmd/ai -run TestTerminalEval_ -count=1`（agent） | 0 | F6：未配置 holdout 503、未完成/未准入/重复评估 409、成功落 hold 实验并给出 N 前后值、失败收尾为 failed |
+| `TEST_DATABASE_DSN=…tellurion_agent_test go test ./pkg/aistore -run TestStore_CountTerminalEvals_F6` | 0 | F6：终局评估计数只数 `dataset_split=hold` + `trial_kind=terminal` 的行 |
+| `go test ./cmd/ai ./pkg/aistore -count=1 -p 1`（agent 两包全量） | 0 | F6 改动后两包全绿（顺带修复 stub 未实现 `LockedBacktestRunner` 的既有红） |
 | core 全量 DB 腿（`go run ./tools/ci/testrun`） | `not_evaluated` | 本轮未在隔离库跑全量；提交前按仓门禁另跑 |
 
 ### F2 真实 run 前后差异（2026-12-13）
