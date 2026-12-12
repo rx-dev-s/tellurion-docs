@@ -254,7 +254,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F6 · RESEARCH-TRIAL-LEDGER（P1，轨道 C）
 
-**状态（2026-12-13）**：**partial**。全历史试验账本（跨 run 分母）、经济维不二次扣成本、探索 run 落库/列表/重启收尸均 ✅ done；**终局 holdout 隔离 `not_evaluated`**（裁决形态见 ODR-078 D6，库级隔离与终局评估流程未接线）。
+**状态（2026-12-13）**：**partial**。全历史试验账本（跨 run 分母）、经济维不二次扣成本、探索 run 落库/列表/重启收尸均 ✅ done；**终局 holdout 隔离原语已交付**：`aistore.OpenHoldoutReadOnly` 只认独立 `HOLDOUT_DATABASE_DSN`，会话钉 `default_transaction_read_only=on` 并以 SQLSTATE 25006 拒绝写入（真库用例）；**终局评估流程本身未接线**（何时评估、预算与统计 N 同源），裁决见 ODR-078 D6。
 
 **目标**：让"概率 / 六维裁决"的分母覆盖全部尝试，并有一个从未参与搜索的最终 holdout。
 
@@ -394,5 +394,5 @@ F9（先裁 D8；真钱前置，不与研究功能同阶段）
 - 不落任何仓的 `docs/TASKS.md` 单号；批准后由主任按仓立单（[core 台账](https://github.com/ruoxizhnya/tellurion/blob/main/docs/TASKS.md) 是唯一真相）。本文只回填状态指针。
 - 不改代码、契约、DDL、迁移；本文件只做规划。
 - 不替主任拍板 §5 的八个裁决点。
-- 不把"审计已发现"当成"已修复"——F1–F10 状态以 §3 每节的「状态」行为准（**2026-12-13：F1 / F2 / F3 / F4 / F5 / F7 / F9 / F10 已收口；F8 的 run 台账与统一待办已落地、J2–J5 活栈旅程未验证；F6 的 holdout 仍为 `not_evaluated`，裁决见 ODR-078**）。
+- 不把"审计已发现"当成"已修复"——F1–F10 状态以 §3 每节的「状态」行为准（**2026-12-13：F1 / F2 / F3 / F4 / F5 / F7 / F9 / F10 已收口；F6 的 holdout 隔离原语已交付、终局评估流程未接线；F8 的 run 台账与统一待办已落地、J2–J5 活栈旅程未验证。裁决见 ODR-078**）。
 - 不进 `docs/README.md` 日常导航：与同批的 2026-12-08 / 2026-12-10 审查一致，一次性审查材料不占导航位。

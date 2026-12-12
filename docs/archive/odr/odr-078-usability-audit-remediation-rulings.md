@@ -25,7 +25,7 @@
 | D3 | WFA 未知字段是否立即 fail-closed | 立即 fail-closed（严格解码 + 必填校验）；不保留宽松兼容分支 | done（F3） |
 | D4 | `definition_hash` 生成方与绑定 | 由 agent 生成，绑定「协议冻结值 + attempt params」的 canonical JSON SHA-256（64 位小写 hex）；orchestration 原样回执，客户端不一致即失败 | done（F4） |
 | D5 | 财务修订版本表 | 引入：主表加 `revision` / `first_announced` / `ingested_at`，并新增 append-only 账本 `market.stock_fundamentals_revisions`；主表仍是"最新版本"视图 | done（F5，含历史 universe 显式化：index_code 拒绝 + `/readyz` 标记） |
-| D6 | 终局 holdout 隔离形态 | 独立数据库 + 只读凭据，只在终局评估阶段经显式配置访问 | `not_evaluated`（本轮未施工，见下） |
+| D6 | 终局 holdout 隔离形态 | 独立数据库 + 只读凭据，只在终局评估阶段经显式配置访问 | partial：只读隔离原语已交付并自证；终局评估流程 `not_evaluated`（见下） |
 | D7 | core 是否承担跨服务只读聚合 | **不承担**：黄金路径由 UI 直接消费各服务既有只读端点（core 的四族 AI 路由已是现成反代），core 不变成第二个编排者 | 裁决已落地：UI `/research` 研究总览（run 台账 + 四类待办，三源独立成败）；J2–J5 活栈旅程 `not_evaluated` |
 | D8 | 三级 `not_evaluated` 口径 | 研究模拟 / 纸面 / 真钱三级分别定口径；真钱重开条件仍按 broker ADR-0003/0005 | done（口径与 F9 实现） |
 
@@ -61,10 +61,11 @@
 - 保留策略：账本暂不清理（体量 = 变更次数）；裁剪需另立单并同步 data 仓 `db-schema.md`。
 - **历史 universe 的不可判性（已显式化）**：① 请求带 `index_code` 而生产侧没有区间成分读面时，`resolveRunUniverse` 直接 `DATA_QUALITY` 拒绝（错误文案要求改用 `stock_pool`），不再静默退化为「仅 StockPool」；② 上市窗口种子缺失时，`/readyz` 的 `checks.universe_listing` 报 `unavailable: ...unfiltered...`，与启动 ERROR 日志同口径，探针面不再显示成 `ok`。**未做**：把该状态塞进单次回测结果体——那要改 `contracts.BacktestResponse` 形状，本轮不动；跨版本对比时以 `/readyz` 与启动日志为证据。
 
-### D6 · 终局 holdout（`not_evaluated`）
+### D6 · 终局 holdout（`partial`）
 
 - **裁决**：隔离形态 = **独立数据库 + 只读凭据**，agent 只在终局评估阶段经显式配置访问；搜索期进程不得挂载该库。
-- **本轮未施工**：全历史试验账本（跨 run 分母）、经济维不再二次扣成本、探索 run 落库/列表/重启恢复已完成（F6），但 holdout 的库级隔离与终局评估流程尚未接线，标 `not_evaluated`。
+- **已施工**：`aistore.OpenHoldoutReadOnly` 只接受 `HOLDOUT_DATABASE_DSN`（不跟随主库 DSN），连接会话强制 `default_transaction_read_only=on` 并读回校验；真库用例证明 DDL/写入被数据库以 SQLSTATE `25006` 拒绝（`TestOpenHoldoutReadOnly_EnforcesReadOnly`）。F6 另三项（跨 run 分母、经济维、run 落库/恢复）已 done。
+- **未施工（`not_evaluated`）**：终局评估流程本身——何时开 holdout、评估什么、预算与统计 N 如何与搜索期同源；在它落地前不得声称「holdout 已闭环」。
 
 ### D7 · 黄金路径归属（`partial`）
 
@@ -101,6 +102,7 @@
 | `go test ./internal/store/... -run TestReferenceWriter_PG_ -count=1`（`DATABASE_URL` 指向 `tellurion_data_test`） | 0 | 含 F5-a 修订账本用例，9 条全绿 |
 | `go test ./internal/schema/... -count=1`（`DATA_TEST_DSN` 同上） | 0 | 表清单 35 张对账通过 |
 | `go test ./... -count=1 -p 1`（agent） | 0 | 全绿（无 DSN 的 DB 腿按设计 skip） |
+| `TEST_DATABASE_DSN=… go test ./pkg/aistore/... -count=1 -p 1`（agent） | 0 | 含 holdout 真库腿：只读会话 + 写入 SQLSTATE 25006 拒绝 |
 | `go test ./internal/httpapi/... ./internal/research/...`（orchestration） | 0 | 绿 |
 | `npx vitest run`（UI 三个整改文件） | 0 | 22 条绿 |
 | `npx vitest run src/pages/ResearchOverview.test.ts src/components/layout/nav-labels.test.ts`（UI） | 0 | 13 条绿（F8 总览 4 条 + 导航同源 9 条） |
