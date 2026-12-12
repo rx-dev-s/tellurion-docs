@@ -136,7 +136,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F1 · CORE-EXIT-FILL-REALISM（P0，轨道 A）
 
-**状态（2026-12-13）**：✅ **done（core）**。裁决见 [ODR-078](../../archive/odr/odr-078-usability-audit-remediation-rulings.md) D1：不可交易顺延 / 期末保留持仓并记 `unclosedAtEnd`，删除 `pos.CurrentPrice` 兜底；判据 `pkg/backtest/engine_f1_exit_tradability_test.go`（含源码守卫）。
+**状态（2026-12-13）**：✅ **done（core）**。裁决见 [ODR-078](../../archive/odr/odr-078-usability-audit-remediation-rulings.md) D1：不可交易顺延 / 期末保留持仓并记 `unclosedAtEnd`，删除 `pos.CurrentPrice` 兜底；判据 `pkg/backtest/engine_f1_exit_tradability_test.go`（含停牌+T+1 组合、跌停顺延次日成交、零量不成交、源码守卫）。**未做**：真实 run 的前后差异报告（需真库历史 run，`not_evaluated`）。
 
 **目标**：所有退出路径（止损、止盈、期末强平、摘牌强平、执行算法子单）共用同一套可交易性与成交时点判定。
 
@@ -209,7 +209,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F4 · AGENT-ORCH-REPLAY-CONTRACT（P1，轨道 B）
 
-**状态（2026-12-13）**：✅ **done（agent + orchestration）**。裁决见 ODR-078 D4：agent 生成 `definition_hash`（协议冻结值 + attempt params 的 SHA-256），orchestration 原样回执、不一致即失败；两侧 api-schema 已同步。
+**状态（2026-12-13）**：✅ **done（agent + orchestration）**，共享 schema 收编 `not_evaluated`。裁决见 ODR-078 D4：agent 生成 `definition_hash`（协议冻结值 + attempt params 的 SHA-256），orchestration 原样回执、不一致即失败；两侧 api-schema 已同步。**未做**：把 replay 请求 schema 收进 `tellurion-contracts` 做消费者驱动对拍（本轮两侧各自声明 + 双端行为测试）。
 
 **目标**：带 `protocol_ref` 的探索能在 trial 登记处真正走通，且两侧对同一请求形状有共同契约测试。
 

@@ -54,6 +54,7 @@
 - orchestration 回执**原样带回**该值；agent 侧发现回执与请求不一致即失败（`ErrResearchRejected`）。
 - 与 core `ValidateRunIdentity` 的关系：两者服务不同域（core 的 run 身份 vs 研究 replay 身份），**不做跨域复用**，只保证同名字段语义不冲突。
 - 未抬 `tellurion-contracts` 版本：使用标准库 `crypto/sha256` 实现，避免为一个纯函数跨仓发版。
+- **未做（`not_evaluated`）**：把 replay 请求 schema 收进 `tellurion-contracts` 并做消费者驱动契约对拍；本轮是两侧各自声明 + 双端行为测试 + 两侧 api-schema 同步。
 
 ### D5 · PIT 修订版本
 
