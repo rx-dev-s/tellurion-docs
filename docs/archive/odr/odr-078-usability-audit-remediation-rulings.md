@@ -23,7 +23,7 @@
 | D1 | 期末强平遇跌停 / 无价 | 不伪造价格与成交：保留持仓、按最后可交易收盘价盯市，并记 run 级诊断；不新增 contracts `invalid_reasons` 码 | done（F1） |
 | D2 | 收益基准与历史数字变化 | 以**期初资金**为分母；接受历史 run 的收益/风险数字变化，不并存新旧口径 | done（F2，含真实 run 前后差异报告）；口径版本字段未施工，标 `not_evaluated` |
 | D3 | WFA 未知字段是否立即 fail-closed | 立即 fail-closed（严格解码 + 必填校验）；不保留宽松兼容分支 | done（F3） |
-| D4 | `definition_hash` 生成方与绑定 | 由 agent 生成，绑定「协议冻结值 + attempt params」的 canonical JSON SHA-256（64 位小写 hex）；orchestration 原样回执，客户端不一致即失败 | done（F4） |
+| D4 | `definition_hash` 生成方与绑定 | 由 agent 生成，绑定「协议冻结值 + attempt params」的 canonical JSON SHA-256（64 位小写 hex）；orchestration 原样回执，客户端不一致即失败 | done（F4：contracts `v0.33.0` 收编 `DefinitionInput` / `ReplayRequest` / `ReplayReceipt`；agent 与 orchestration 委托同一实现；golden 冻结旧 hash 不漂移） |
 | D5 | 财务修订版本表 | 引入：主表加 `revision` / `first_announced` / `ingested_at`，并新增 append-only 账本 `market.stock_fundamentals_revisions`；主表仍是"最新版本"视图 | done（F5，含历史 universe 显式化：index_code 拒绝 + `/readyz` 标记） |
 | D6 | 终局 holdout 隔离形态 | 独立数据库 + 只读凭据，只在终局评估阶段经显式配置访问 | done：只读隔离原语 + `POST /api/research/terminal-eval`（显式触发 / 每 run 一次 / 独立 core 实例 / N 同源）；协议见 agent `docs/dataflow.md` §4.2 |
 | D7 | core 是否承担跨服务只读聚合 | **不承担**：黄金路径由 UI 直接消费各服务既有只读端点（core 的四族 AI 路由已是现成反代），core 不变成第二个编排者 | 裁决已落地：UI `/research` 研究总览（run 台账 + 四类待办，三源独立成败）；J2–J5 活栈旅程 `not_evaluated` |
@@ -54,8 +54,7 @@
 - **裁决**：生成方 = **agent**；绑定对象 = 「协议冻结值 + 本次 attempt params」的 canonical JSON；编码 = SHA-256 小写 hex（64 位）。
 - orchestration 回执**原样带回**该值；agent 侧发现回执与请求不一致即失败（`ErrResearchRejected`）。
 - 与 core `ValidateRunIdentity` 的关系：两者服务不同域（core 的 run 身份 vs 研究 replay 身份），**不做跨域复用**，只保证同名字段语义不冲突。
-- 未抬 `tellurion-contracts` 版本：使用标准库 `crypto/sha256` 实现，避免为一个纯函数跨仓发版。
-- **未做（`not_evaluated`）**：把 replay 请求 schema 收进 `tellurion-contracts` 并做消费者驱动契约对拍；本轮是两侧各自声明 + 双端行为测试 + 两侧 api-schema 同步。
+- **落地（2026-12-13 补做，`v0.33.0`）**：最初用标准库 `crypto/sha256` 在本仓实现；后按要求把纯形状收进 `tellurion-contracts`——`research/replay.go` 提供冻结字段序的 `DefinitionInput.ComputeDefinitionHash`、`ReplayRequest` / `ReplayReceipt` + 严格解码、`IsLowerHex64` / `IsLowerHex32`；golden 测试钉住 `8b9172d6a248…`（full）与 `d1c72e1ed623…`（nil 归一后），与旧实现逐字节一致。agent `Plan.DefinitionHash` / `SubmitReplay` 与 orchestration replay 入参 / `ValidateDefinitionHash` 全部委托契约；三仓 pin 同升 `v0.33.0`（core `check_contract_pin` GREEN，16 pins）。消费者驱动对拍因此闭合。
 
 ### D5 · PIT 修订版本
 
@@ -102,7 +101,6 @@
 | 剩余项 | 阻塞证据 | 解除条件 |
 |---|---|---|
 | F8-2 J2–J5 活栈旅程 | 规划写的 "J2–J5" 在工作区任何文档中都没有定义（`tellurion-docs` / `tellurion-ui:docs/design/user-flows.md` / `redesign/02-flows.md` 均无 J 编号旅程；审计 §4.1 只留下 `j2-*` 证据文件名）；本机 Docker daemon 不可用（`docker version` 连不上 `dockerDesktopLinuxEngine`） | 提供 J2–J5 旅程定义 + 起 5 服务活栈（或在 `E2E_REQUIRE_STACK=1` 下提供隔离栈） |
-| F4 replay schema 收编 contracts | 需要 `tellurion-contracts` 新版本 + 三仓 pin 升级（禁 `replace`） | 授权 contracts 发版并在三仓同步 pin |
 
 ## Evidence（2026-12-13 实跑）
 
@@ -127,6 +125,10 @@
 | `go test ./cmd/ai -run TestTerminalEval_ -count=1`（agent） | 0 | F6：未配置 holdout 503、未完成/未准入/重复评估 409、成功落 hold 实验并给出 N 前后值、失败收尾为 failed |
 | `TEST_DATABASE_DSN=…tellurion_agent_test go test ./pkg/aistore -run TestStore_CountTerminalEvals_F6` | 0 | F6：终局评估计数只数 `dataset_split=hold` + `trial_kind=terminal` 的行 |
 | `go test ./cmd/ai ./pkg/aistore -count=1 -p 1`（agent 两包全量） | 0 | F6 改动后两包全绿（顺带修复 stub 未实现 `LockedBacktestRunner` 的既有红） |
+| `go test ./research -count=1`（contracts v0.33.0） | 0 | F4：golden 与 2026-12-12 agent 实现逐字节一致（`8b9172d6…` / `d1c72e1e…`）；严格解码拒绝覆盖字段 |
+| `go test ./pkg/ai/research ./pkg/ai/client -count=1`（agent） | 0 | F4：`Plan.DefinitionHash` 委托契约后行为不变；replay 请求/回执校验走契约 |
+| `go test ./internal/httpapi ./internal/research -count=1`（orchestration） | 0 | F4：replay 请求体改用契约形状，`definition_hash_required` / `_invalid` 错误码不变 |
+| `go build ./...` + `python tools/check_contract_pin.py`（core） | 0 | F4：core pin `v0.33.0`；16 个 pin 全部是目标仓 main 祖先（GREEN） |
 | core 全量 DB 腿（`go run ./tools/ci/testrun`） | `not_evaluated` | 本轮未在隔离库跑全量；提交前按仓门禁另跑 |
 
 ### F2 真实 run 前后差异（2026-12-13）
