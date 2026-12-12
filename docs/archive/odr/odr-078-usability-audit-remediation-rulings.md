@@ -96,6 +96,16 @@
 - 黄金路径在 D7 落地前不由 core 聚合；UI 侧汇聚页另行立单。
 - 所有 `not_evaluated` 项（D2 provenance 版本、D5 universe 结果级标注、D6 holdout、D7 F8）必须在后续单中显式跟踪，不得默认"已完成"。
 
+## Blocked evidence（2026-12-13，剩余项为何停在这里）
+
+| 剩余项 | 阻塞证据 | 解除条件 |
+|---|---|---|
+| F8-2 J2–J5 活栈旅程 | 规划写的 "J2–J5" 在工作区任何文档中都没有定义（`tellurion-docs` / `tellurion-ui:docs/design/user-flows.md` / `redesign/02-flows.md` 均无 J 编号旅程；审计 §4.1 只留下 `j2-*` 证据文件名）；本机 Docker daemon 不可用（`docker version` 连不上 `dockerDesktopLinuxEngine`） | 提供 J2–J5 旅程定义 + 起 5 服务活栈（或在 `E2E_REQUIRE_STACK=1` 下提供隔离栈） |
+| F2 真实 run 差异报告 | 本地 `tellurion` 库没有 `quant.backtest_results`（只有 `run_provenance` 等），没有可重算的历史 run；跨版本旧实现已删除 | 提供一批旧口径 run 的权益序列/指标快照，或授权重跑基线 |
+| F9 本地账本对账 | 当前没有任何持久化订单账本，只有进程内缓存；新增账本属于 schema 变更（各仓 AGENTS 的 Ask First） | 批准新增订单账本表/迁移，并定义与 broker 快照的对账口径 |
+| F6 终局评估流程 | holdout 只读隔离原语已交付，但「何时评估、评估什么、预算与统计 N 同源」没有产品定义 | 给出终局评估协议（输入、判定、与搜索期预算的关系） |
+| F4 replay schema 收编 contracts | 需要 `tellurion-contracts` 新版本 + 三仓 pin 升级（禁 `replace`） | 授权 contracts 发版并在三仓同步 pin |
+
 ## Evidence（2026-12-13 实跑）
 
 | 命令 | 退出码 | 结果 |
