@@ -1,6 +1,6 @@
 ---
 status: active
-last-verified: 2026-12-12
+last-verified: 2026-12-13（F1–F10 状态回填 + D1–D8 裁决指向 ODR-078；§2 现状事实仍以 2026-12-12 复核为准，行号锚点会随修复漂移）
 verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行号以此日为准）；本文件为规划文档，不是施工台账
 ---
 
@@ -136,6 +136,8 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F1 · CORE-EXIT-FILL-REALISM（P0，轨道 A）
 
+**状态（2026-12-13）**：✅ **done（core）**。裁决见 [ODR-078](../../archive/odr/odr-078-usability-audit-remediation-rulings.md) D1：不可交易顺延 / 期末保留持仓并记 `unclosedAtEnd`，删除 `pos.CurrentPrice` 兜底；判据 `pkg/backtest/engine_f1_exit_tradability_test.go`（含源码守卫）。
+
 **目标**：所有退出路径（止损、止盈、期末强平、摘牌强平、执行算法子单）共用同一套可交易性与成交时点判定。
 
 **做法**
@@ -160,6 +162,8 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F2 · CORE-RETURN-BASELINE（P1，轨道 A）
 
+**状态（2026-12-13）**：✅ **done（core）**，口径版本字段 `not_evaluated`。裁决见 ODR-078 D2：以 `initialCapital` 为分母、年化同口径；判据 `pkg/backtest/metrics/f2_basis_test.go`。
+
 **目标**：总收益与风险指标以**期初现金**为基准，而不是"第一个记录点"。
 
 **做法**
@@ -182,6 +186,8 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F3 · UI-WFA-WIRE（P1，轨道 B）
 
+**状态（2026-12-13）**：✅ **done（ui + core）**。裁决见 ODR-078 D3：严格解码立即 fail-closed；UI 改 snake_case；判据 `cmd/analysis/handlers_walkforward_leakage_test.go` 的 `TestF3_WFAWireContract` 与 UI `walkforward.test.ts`。
+
 **目标**：表单值 = 后端实际窗口；拼写不匹配必须 fail-closed，不能静默回落默认值。
 
 **做法**
@@ -203,6 +209,8 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F4 · AGENT-ORCH-REPLAY-CONTRACT（P1，轨道 B）
 
+**状态（2026-12-13）**：✅ **done（agent + orchestration）**。裁决见 ODR-078 D4：agent 生成 `definition_hash`（协议冻结值 + attempt params 的 SHA-256），orchestration 原样回执、不一致即失败；两侧 api-schema 已同步。
+
 **目标**：带 `protocol_ref` 的探索能在 trial 登记处真正走通，且两侧对同一请求形状有共同契约测试。
 
 **做法**
@@ -221,6 +229,8 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 **依赖**：需裁决 D4 后才能开工。**风险**：若生成方选错，会把"身份"变成又一个只校验形状的字符串（这正是审计 §3.6 批的点）。
 
 ### F5 · PIT-SCHEMA-REVISION（P1，轨道 B）
+
+**状态（2026-12-13）**：F5-b ✅ done（core 读面显式 `market.`）；F5-a 数据侧 ✅ done（`revision` / `first_announced` / `ingested_at` + append-only `market.stock_fundamentals_revisions`，裁决见 ODR-078 D5）；**历史 universe 的结果级标注 `partial`**——现状仍是 WARN/ERROR 日志，新增结果字段需 contracts 变更，已在 ODR-078 显式登记，不得把未过滤读成全集。
 
 拆成两个可独立交付的子单：
 
@@ -244,6 +254,8 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F6 · RESEARCH-TRIAL-LEDGER（P1，轨道 C）
 
+**状态（2026-12-13）**：**partial**。全历史试验账本（跨 run 分母）、经济维不二次扣成本、探索 run 落库/列表/重启收尸均 ✅ done；**终局 holdout 隔离 `not_evaluated`**（裁决形态见 ODR-078 D6，库级隔离与终局评估流程未接线）。
+
 **目标**：让"概率 / 六维裁决"的分母覆盖全部尝试，并有一个从未参与搜索的最终 holdout。
 
 **做法**
@@ -263,6 +275,8 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F7 · ADOPTION-RESOLVE（P1，轨道 C）
 
+**状态（2026-12-13）**：✅ **done（agent + ui）**。`POST /api/pipeline/adoption/{proposal_id}/resolve` 一次性回填 `outcome_hit`（409 已回填 / 404 不存在）；UI 角标改「待复盘 / 待回填」并可筛选回填。
+
 **目标**：采纳 → 结果回填 → 校准形成数据闭环。
 
 **做法**
@@ -277,6 +291,8 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F8 · UI-GOLDEN-PATH（产品侧，轨道 C）
 
+**状态（2026-12-13）**：**`not_evaluated`**。裁决见 ODR-078 D7：core 不承担跨服务只读聚合，黄金路径由 UI 直接消费既有只读端点；统一待办 / run 列表页尚未施工，需另立单（依赖 F3 / F4 / F7 已完成）。
+
 **目标**：把 L1–L2 的研究闭环收敛成一条用户能独立走完的路径。
 
 **做法**
@@ -290,6 +306,8 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 **依赖**：**F3 / F4 / F7 先修**，否则黄金路径会把已知断点固化进 UI。**需裁决**：D7。
 
 ### F9 · RISK-EXECUTION-RECOVERY（P1，真钱前置，轨道 D）
+
+**状态（2026-12-13）**：✅ **done（core + ui）**。裁决见 ODR-078 D8：手工单文案按 preset 订正、`client_order_id` 经 context 贯穿 broker、紧急清仓 `skipped` 非空返回 409 + `partial_failure`；三级口径已成文。
 
 **目标**：按 研究模拟 / 纸面 / 真钱 三级明确 `not_evaluated` 的安全口径，并补齐订单幂等与恢复。
 
@@ -376,5 +394,5 @@ F9（先裁 D8；真钱前置，不与研究功能同阶段）
 - 不落任何仓的 `docs/TASKS.md` 单号；批准后由主任按仓立单（[core 台账](https://github.com/ruoxizhnya/tellurion/blob/main/docs/TASKS.md) 是唯一真相）。本文只回填状态指针。
 - 不改代码、契约、DDL、迁移；本文件只做规划。
 - 不替主任拍板 §5 的八个裁决点。
-- 不把"审计已发现"当成"已修复"——F1–F10 全部处于未开工状态（**更新 2026-12-12：F10 已收口，F1–F9 仍未开工**）。
+- 不把"审计已发现"当成"已修复"——F1–F10 状态以 §3 每节的「状态」行为准（**2026-12-13：F1 / F2 / F3 / F4 / F7 / F9 与 F5-b / F5-a 数据侧 / F10 已收口；F6 的 holdout、F5-a 的历史 universe 结果级标注、F8 仍为 `not_evaluated` / `partial`，裁决见 ODR-078**）。
 - 不进 `docs/README.md` 日常导航：与同批的 2026-12-08 / 2026-12-10 审查一致，一次性审查材料不占导航位。

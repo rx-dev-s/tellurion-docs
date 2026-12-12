@@ -154,6 +154,7 @@ verified-by: 2026-12-06 新增 ADR-052（平台验收与策略晋级分离，Acc
 | [ODR-075](archive/odr/odr-075-v2-four-rulings.md) | v2.0 四个裁决点（C-1 接线 / C-2 入 hash / P1c 归属 / 前置 ADR 起草顺序） | Accepted | Process | 2026-11-30 |
 | [ODR-076](archive/odr/odr-076-p1b-block-and-p1d-p2a-split.md) | P1b 判外部阻塞 / P1d 与 P2a 拆两段 / P1c 收口 / B-05 只读解锁 | Accepted | Process | 2026-11-30 |
 | [ODR-077](archive/odr/odr-077-real-money-gate-system-verification.md) | 真钱通道冻结：系统全面验证通过 + 主任明确启动前不接触真钱 | Accepted | Process | 2026-12-01 |
+| [ODR-078](archive/odr/odr-078-usability-audit-remediation-rulings.md) | 2026-12-10 可用性审计整改的八条裁决（D1–D8） | Accepted | Process | 2026-12-13 |
 
 > ODR 正文均保存在 [`archive/odr/`](archive/odr/)；本表保留其状态、类别与日期，不另复制实施记录。
 

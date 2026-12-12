@@ -1,0 +1,106 @@
+# ODR-078: 2026-12-10 全方位可用性审计整改的八条裁决（D1–D8）
+
+> **Status**: Accepted
+> **Date**: 2026-12-13
+> **Category**: Process / Design
+> **Related ADRs**: [ADR-023](adr-023-single-user-self-hosted-quant-lab.md)（单人自托管）、[ADR-046](adr-046-risk-gate-chain.md)（风控闸门链）、[ADR-049](adr-049-pit-single-implementation-and-infoset-guard.md)（PIT 单一实现）、[ADR-053](adr-053-v3-domain-ownership-and-identity.md)（领域归属与身份）、[ODR-077](odr-077-real-money-gate-system-verification.md)（真钱通道冻结）
+> **依据**：`tellurion-docs:docs/reviews/2026-12-10/full-project-usability-audit.md` 与同名 `full-project-usability-audit-remediation-plan.md` §5 的八条待裁项
+
+---
+
+## Context
+
+修复计划 §5 列出八条必须先裁的问题；不裁则 F1–F9 无法按同一口径施工。本条把八条一次性裁完，并如实登记每条的落地状态（`done` / `partial` / `not_evaluated`），避免"裁了但没人知道做到哪"。
+
+施工证据纪律按计划 F0：命令 + 真实退出码 + 未能机械验证的事项显式标 `not_evaluated`，不编造数据。
+
+## Decision
+
+### 裁决速览
+
+| # | 议题 | 裁决 | 落地状态（2026-12-13） |
+|---|---|---|---|
+| D1 | 期末强平遇跌停 / 无价 | 不伪造价格与成交：保留持仓、按最后可交易收盘价盯市，并记 run 级诊断；不新增 contracts `invalid_reasons` 码 | done（F1） |
+| D2 | 收益基准与历史数字变化 | 以**期初资金**为分母；接受历史 run 的收益/风险数字变化，不并存新旧口径 | done（F2）；口径版本字段未施工，标 `not_evaluated` |
+| D3 | WFA 未知字段是否立即 fail-closed | 立即 fail-closed（严格解码 + 必填校验）；不保留宽松兼容分支 | done（F3） |
+| D4 | `definition_hash` 生成方与绑定 | 由 agent 生成，绑定「协议冻结值 + attempt params」的 canonical JSON SHA-256（64 位小写 hex）；orchestration 原样回执，客户端不一致即失败 | done（F4） |
+| D5 | 财务修订版本表 | 引入：主表加 `revision` / `first_announced` / `ingested_at`，并新增 append-only 账本 `market.stock_fundamentals_revisions`；主表仍是"最新版本"视图 | done（F5-a 数据侧） |
+| D6 | 终局 holdout 隔离形态 | 独立数据库 + 只读凭据，只在终局评估阶段经显式配置访问 | `not_evaluated`（本轮未施工，见下） |
+| D7 | core 是否承担跨服务只读聚合 | **不承担**：黄金路径由 UI 直接消费各服务既有只读端点（core 的四族 AI 路由已是现成反代），core 不变成第二个编排者 | `not_evaluated`（F8 未施工，见下） |
+| D8 | 三级 `not_evaluated` 口径 | 研究模拟 / 纸面 / 真钱三级分别定口径；真钱重开条件仍按 broker ADR-0003/0005 | done（口径与 F9 实现） |
+
+### D1 · 期末强平与不可交易退出
+
+- **裁决**：不伪造价格，不生成假成交。期末/摘牌强平只按最后交易日的**可交易 bar** 判定；`limit_down` / `zero_volume` / `no_bar` / `stale_bar` 一律不成交。
+- 止损路径遇不可交易：**顺延**到下一可交易日，并留可审计诊断（原因 + 顺延计数）。
+- 期末仍未平掉的持仓：保留并记 `unclosedAtEnd` 诊断，不再回退 `pos.CurrentPrice`。
+- **为什么**：用 `CurrentPrice` 兜底会让"跌停卖不掉"变成"按昨收卖掉"，净值与回撤都失真；把"没卖掉"如实留在账上，才是可解释的失败。
+
+### D2 · 收益基准
+
+- **裁决**：`TotalReturn = (期末权益 − 期初资金) / 期初资金`，年化同口径；`initialCapital <= 0` 时才回落到首个权益点（防御性分支）。
+- 接受历史 run 数字变化；不并存两套口径——跨版本比较必须靠 provenance 标注口径版本。
+- **未完成**：`provenance` 的指标口径版本字段本轮未加，标 `not_evaluated`，后续单跟进。
+
+### D3 · WFA 线上契约
+
+- **裁决**：`walk_forward_params` 立即切**严格解码**（未知字段 400）+ 必填校验；`min_train_days` 三态 = 省略取默认、显式 0/负 400。
+- 存量调用方已核：UI 与 e2e 同步改 snake_case；不得为兼容 PascalCase 保留宽松分支。
+
+### D4 · `definition_hash` 身份
+
+- **裁决**：生成方 = **agent**；绑定对象 = 「协议冻结值 + 本次 attempt params」的 canonical JSON；编码 = SHA-256 小写 hex（64 位）。
+- orchestration 回执**原样带回**该值；agent 侧发现回执与请求不一致即失败（`ErrResearchRejected`）。
+- 与 core `ValidateRunIdentity` 的关系：两者服务不同域（core 的 run 身份 vs 研究 replay 身份），**不做跨域复用**，只保证同名字段语义不冲突。
+- 未抬 `tellurion-contracts` 版本：使用标准库 `crypto/sha256` 实现，避免为一个纯函数跨仓发版。
+
+### D5 · PIT 修订版本
+
+- **裁决**：主表 `market.stock_fundamentals` 增加 `revision` / `first_announced` / `ingested_at`；新增 append-only `market.stock_fundamentals_revisions`（主键含 `revision`）。
+- 同参数重跑不产生新版本（逐字节幂等）；内容变更才 +1 并追加完整快照；`first_announced` 只在首次观测时落定。
+- 保留策略：账本暂不清理（体量 = 变更次数）；裁剪需另立单并同步 data 仓 `db-schema.md`。
+- **历史 universe 的不可判性**：生产侧区间成分 reader 与上市窗口拉取失败的现状**未**在结果级新增字段——新增字段要改 contracts 形状，本轮不做；现状保留可检索 WARN/ERROR 并在本记录显式登记为缺口（`partial`），不得把"未过滤"读成"全集"。
+
+### D6 · 终局 holdout（`not_evaluated`）
+
+- **裁决**：隔离形态 = **独立数据库 + 只读凭据**，agent 只在终局评估阶段经显式配置访问；搜索期进程不得挂载该库。
+- **本轮未施工**：全历史试验账本（跨 run 分母）、经济维不再二次扣成本、探索 run 落库/列表/重启恢复已完成（F6），但 holdout 的库级隔离与终局评估流程尚未接线，标 `not_evaluated`。
+
+### D7 · 黄金路径归属（`not_evaluated`）
+
+- **裁决**：core **不**新建跨服务只读聚合端点。黄金路径由 UI 直接消费各服务既有只读端点（core 的 AI 四族路由已是现成反代），避免 core 承担第二编排者角色。
+- **本轮未施工**：F8 的统一待办 / run 列表需要 UI 侧新页面与跨端点汇聚，依赖本记录 D3/D4/D7 均落地后另行立单，标 `not_evaluated`。
+
+### D8 · 三级风控口径
+
+| 级别 | 硬边界 | 其余五门 | `not_evaluated` 的安全含义 |
+|---|---|---|---|
+| 研究模拟 | 真判 | 可未评估 | 结果只用于研究，不得对外称"已通过验证" |
+| 纸面（manual/paper） | 真判 | 未评估 | 允许下单，但 UI/响应必须逐门显示"未评估"与原因，不得显示"全部通过" |
+| 真钱 | 真判 | **按 veto 处理** | 任一未评估门 = 阻止；重开条件仍按 broker ADR-0003 / ADR-0005 |
+
+- 订单幂等：`client_order_id` 由订单意图派生并经 context 贯穿到 broker；同一意图重发不产生第二笔。
+- 紧急清仓部分失败：`skipped` 非空返回 **409 + `partial_failure`**，调用方不能只看状态码就以为全平。
+- 流动性门"不在适用集、不阻塞下单"的现有口径保留，但只在研究模拟与纸面级别成立；真钱级别按 veto 处理（随真钱重开条件一并复核）。
+
+## Consequences
+
+- 历史回测结果与本记录之前的结果**不可逐位比较**（F1 成交口径、F2 收益基准均变）。
+- 研究 replay 的多试次数与 holdout 结论在 D6 落地前仍不作对外声明。
+- 黄金路径在 D7 落地前不由 core 聚合；UI 侧汇聚页另行立单。
+- 所有 `not_evaluated` 项（D2 provenance 版本、D5 universe 结果级标注、D6 holdout、D7 F8）必须在后续单中显式跟踪，不得默认"已完成"。
+
+## Evidence（2026-12-13 实跑）
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| `go build ./...`（core / data / agent / orchestration） | 0 | 四仓编译通过 |
+| `go test ./pkg/backtest ./pkg/backtest/metrics ./cmd/analysis ./cmd/analysis/wiring -count=1`（`SKIP_DB_TESTS=1`） | 0 | 绿 |
+| `go test ./pkg/brokerhttp ./pkg/trading ./cmd/analysis -count=1` | 0 | 绿（F9） |
+| `go test ./internal/store/... -run TestReferenceWriter_PG_ -count=1`（`DATABASE_URL` 指向 `tellurion_data_test`） | 0 | 含 F5-a 修订账本用例，9 条全绿 |
+| `go test ./internal/schema/... -count=1`（`DATA_TEST_DSN` 同上） | 0 | 表清单 35 张对账通过 |
+| `go test ./... -count=1 -p 1`（agent） | 0 | 全绿（无 DSN 的 DB 腿按设计 skip） |
+| `go test ./internal/httpapi/... ./internal/research/...`（orchestration） | 0 | 绿 |
+| `npx vitest run`（UI 三个改动文件） | 0 | 22 条绿 |
+| `npx vue-tsc --noEmit`（UI） | 0 | 类型检查通过 |
+| core 全量 DB 腿（`go run ./tools/ci/testrun`） | `not_evaluated` | 本轮未在隔离库跑全量；提交前按仓门禁另跑 |
