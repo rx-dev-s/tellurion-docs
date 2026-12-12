@@ -24,7 +24,7 @@
 | D2 | 收益基准与历史数字变化 | 以**期初资金**为分母；接受历史 run 的收益/风险数字变化，不并存新旧口径 | done（F2）；口径版本字段未施工，标 `not_evaluated` |
 | D3 | WFA 未知字段是否立即 fail-closed | 立即 fail-closed（严格解码 + 必填校验）；不保留宽松兼容分支 | done（F3） |
 | D4 | `definition_hash` 生成方与绑定 | 由 agent 生成，绑定「协议冻结值 + attempt params」的 canonical JSON SHA-256（64 位小写 hex）；orchestration 原样回执，客户端不一致即失败 | done（F4） |
-| D5 | 财务修订版本表 | 引入：主表加 `revision` / `first_announced` / `ingested_at`，并新增 append-only 账本 `market.stock_fundamentals_revisions`；主表仍是"最新版本"视图 | done（F5-a 数据侧） |
+| D5 | 财务修订版本表 | 引入：主表加 `revision` / `first_announced` / `ingested_at`，并新增 append-only 账本 `market.stock_fundamentals_revisions`；主表仍是"最新版本"视图 | done（F5，含历史 universe 显式化：index_code 拒绝 + `/readyz` 标记） |
 | D6 | 终局 holdout 隔离形态 | 独立数据库 + 只读凭据，只在终局评估阶段经显式配置访问 | `not_evaluated`（本轮未施工，见下） |
 | D7 | core 是否承担跨服务只读聚合 | **不承担**：黄金路径由 UI 直接消费各服务既有只读端点（core 的四族 AI 路由已是现成反代），core 不变成第二个编排者 | 裁决已落地：UI `/research` 研究总览（run 台账 + 四类待办，三源独立成败）；J2–J5 活栈旅程 `not_evaluated` |
 | D8 | 三级 `not_evaluated` 口径 | 研究模拟 / 纸面 / 真钱三级分别定口径；真钱重开条件仍按 broker ADR-0003/0005 | done（口径与 F9 实现） |
@@ -59,7 +59,7 @@
 - **裁决**：主表 `market.stock_fundamentals` 增加 `revision` / `first_announced` / `ingested_at`；新增 append-only `market.stock_fundamentals_revisions`（主键含 `revision`）。
 - 同参数重跑不产生新版本（逐字节幂等）；内容变更才 +1 并追加完整快照；`first_announced` 只在首次观测时落定。
 - 保留策略：账本暂不清理（体量 = 变更次数）；裁剪需另立单并同步 data 仓 `db-schema.md`。
-- **历史 universe 的不可判性**：生产侧区间成分 reader 与上市窗口拉取失败的现状**未**在结果级新增字段——新增字段要改 contracts 形状，本轮不做；现状保留可检索 WARN/ERROR 并在本记录显式登记为缺口（`partial`），不得把"未过滤"读成"全集"。
+- **历史 universe 的不可判性（已显式化）**：① 请求带 `index_code` 而生产侧没有区间成分读面时，`resolveRunUniverse` 直接 `DATA_QUALITY` 拒绝（错误文案要求改用 `stock_pool`），不再静默退化为「仅 StockPool」；② 上市窗口种子缺失时，`/readyz` 的 `checks.universe_listing` 报 `unavailable: ...unfiltered...`，与启动 ERROR 日志同口径，探针面不再显示成 `ok`。**未做**：把该状态塞进单次回测结果体——那要改 `contracts.BacktestResponse` 形状，本轮不动；跨版本对比时以 `/readyz` 与启动日志为证据。
 
 ### D6 · 终局 holdout（`not_evaluated`）
 

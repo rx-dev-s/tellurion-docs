@@ -230,7 +230,7 @@ verified-by: 2026-12-12 按当前 HEAD 逐条复核 §2 全部现状事实（行
 
 ### F5 · PIT-SCHEMA-REVISION（P1，轨道 B）
 
-**状态（2026-12-13）**：F5-b ✅ done（core 读面显式 `market.`）；F5-a 数据侧 ✅ done（`revision` / `first_announced` / `ingested_at` + append-only `market.stock_fundamentals_revisions`，裁决见 ODR-078 D5）；**历史 universe 的结果级标注 `partial`**——现状仍是 WARN/ERROR 日志，新增结果字段需 contracts 变更，已在 ODR-078 显式登记，不得把未过滤读成全集。
+**状态（2026-12-13）**：✅ **done**。F5-b done（core 读面显式 `market.`）；F5-a 数据侧 done（`revision` / `first_announced` / `ingested_at` + append-only `market.stock_fundamentals_revisions`）；历史 universe 的不可判性已显式化——`index_code` 无成分读面时 `DATA_QUALITY` 拒绝（不再静默当 StockPool），上市窗口种子缺失在 `/readyz` 的 `checks.universe_listing` 报 `unavailable`。裁决见 ODR-078 D5；**唯一未做**：把该状态写进单次结果体（需改 contracts 形状）。
 
 拆成两个可独立交付的子单：
 
@@ -394,5 +394,5 @@ F9（先裁 D8；真钱前置，不与研究功能同阶段）
 - 不落任何仓的 `docs/TASKS.md` 单号；批准后由主任按仓立单（[core 台账](https://github.com/ruoxizhnya/tellurion/blob/main/docs/TASKS.md) 是唯一真相）。本文只回填状态指针。
 - 不改代码、契约、DDL、迁移；本文件只做规划。
 - 不替主任拍板 §5 的八个裁决点。
-- 不把"审计已发现"当成"已修复"——F1–F10 状态以 §3 每节的「状态」行为准（**2026-12-13：F1 / F2 / F3 / F4 / F7 / F9 与 F5-b / F5-a 数据侧 / F10 已收口；F8 的 run 台账与统一待办已落地、J2–J5 活栈旅程未验证；F6 的 holdout、F5-a 的历史 universe 结果级标注仍为 `not_evaluated` / `partial`，裁决见 ODR-078**）。
+- 不把"审计已发现"当成"已修复"——F1–F10 状态以 §3 每节的「状态」行为准（**2026-12-13：F1 / F2 / F3 / F4 / F5 / F7 / F9 / F10 已收口；F8 的 run 台账与统一待办已落地、J2–J5 活栈旅程未验证；F6 的 holdout 仍为 `not_evaluated`，裁决见 ODR-078**）。
 - 不进 `docs/README.md` 日常导航：与同批的 2026-12-08 / 2026-12-10 审查一致，一次性审查材料不占导航位。
