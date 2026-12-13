@@ -1,7 +1,7 @@
 ---
 status: evergreen
-last-verified: 2026-12-06
-verified-by: 2026-12-06 新增 V3.0 审查与三份承接设计（Vision 承接 / 目标架构 / 迁移计划），并增 ADR-052（平台验收与策略晋级分离，Accepted 非亲签）与 ADR-053（V3 owner/身份边界，Accepted 非亲签）；计数 53 条；此前 2026-12-01 新增 ADR-044~049 并同步索引，计数 49 条 / 当时 ODR 至 077；同日新增 v2.0 vision/high-level/implementation 三份设计并更新目标文档导航；2026-12-01 再增 ADR-051（文件湖列式依赖）与 ADR-050（合约与数据模型，经主任授权代裁 Accepted、非亲签），计数 51 条
+last-verified: 2026-12-13
+verified-by: 2026-12-13 新增 ODR-080（`market.index_daily` 归属迁 tellurion-data），ODR 区间同步至 001–080；此前 2026-12-06 新增 V3.0 审查与三份承接设计（Vision 承接 / 目标架构 / 迁移计划），并增 ADR-052（平台验收与策略晋级分离，Accepted 非亲签）与 ADR-053（V3 owner/身份边界，Accepted 非亲签）；计数 53 条；此前 2026-12-01 新增 ADR-044~049 并同步索引，计数 49 条 / 当时 ODR 至 077；同日新增 v2.0 vision/high-level/implementation 三份设计并更新目标文档导航；2026-12-01 再增 ADR-051（文件湖列式依赖）与 ADR-050（合约与数据模型，经主任授权代裁 Accepted、非亲签），计数 51 条
 ---
 
 # Quant Lab 文档入口
@@ -61,7 +61,7 @@ verified-by: 2026-12-06 新增 V3.0 审查与三份承接设计（Vision 承接 
 | 需求 | 入口 | 状态 / 说明 |
 |---|---|---|
 | 查 13 仓服务卡、架构、契约与台账 | [SERVICE-INDEX.md](SERVICE-INDEX.md) | 现行；13 仓已全部落地 |
-| 查跨领域架构决策 | [ADR.md](ADR.md) → `adr/` | 53 条；编号至 ADR-053，009/010/012/021/022 已归档（042、050、052、053 为授权代裁 `Accepted`、非亲签；044~049 为 2026-12-01 V2.0 设计链裁决；050 为合约与数据模型四类型；051 为文件湖列式依赖选型；052 为平台/策略分离；053 为 V3 owner/身份边界）；历史实施记录 ODR 001–078 仅供溯源 |
+| 查跨领域架构决策 | [ADR.md](ADR.md) → `adr/` | 53 条；编号至 ADR-053，009/010/012/021/022 已归档（042、050、052、053 为授权代裁 `Accepted`、非亲签；044~049 为 2026-12-01 V2.0 设计链裁决；050 为合约与数据模型四类型；051 为文件湖列式依赖选型；052 为平台/策略分离；053 为 V3 owner/身份边界）；历史实施记录 ODR 001–080 仅供溯源 |
 | 查测试策略与读数口径 | [TEST.md](TEST.md) | 现行；注意文首读数快照声明 |
 | 本地起步、部署、数据依赖与运维 | [guides/local-dev.md](guides/local-dev.md)、[guides/nt-sidecar-operations.md](guides/nt-sidecar-operations.md) | 长期操作指南；一次性排查记录不进导航 |
 | 查当前施工顺序与未完成工单 | [core `docs/TASKS.md`](https://github.com/ruoxizhnya/tellurion/blob/main/docs/TASKS.md) | 唯一跨仓施工台账；本仓 `TASKS.md` 只维护知识库事项 |

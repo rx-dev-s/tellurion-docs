@@ -1,7 +1,7 @@
 ---
 status: evergreen
-last-verified: 2026-12-06
-verified-by: 2026-12-06 新增 ADR-052（平台验收与策略晋级分离，Accepted 非亲签）与 ADR-053（V3 领域对象 owner/身份边界，Accepted 非亲签，随 M0 前置批准），计数 53 / 077；此前 2026-12-01 新增 ADR-044~049（事件内核 / 因子账本 / 风控契约 / 存储拓扑 / 指标与 TCA / PIT），ADR-002 改标 Superseded by ADR-047；计数同步 49 / 077；同日再增 ADR-051（文件湖列式依赖 `parquet-go/parquet-go` v0.33.0）与 ADR-050（合约与数据模型四类型，经主任授权代裁 Accepted、非亲签），计数 51 / 077
+last-verified: 2026-12-13
+verified-by: 2026-12-13 新增 ODR-080（`market.index_daily` 归属迁 tellurion-data，撤销第三轮裁决 ⑰），ODR 计数 80；此前 2026-12-06 新增 ADR-052（平台验收与策略晋级分离，Accepted 非亲签）与 ADR-053（V3 领域对象 owner/身份边界，Accepted 非亲签，随 M0 前置批准），计数 53 / 077；此前 2026-12-01 新增 ADR-044~049（事件内核 / 因子账本 / 风控契约 / 存储拓扑 / 指标与 TCA / PIT），ADR-002 改标 Superseded by ADR-047；计数同步 49 / 077；同日再增 ADR-051（文件湖列式依赖 `parquet-go/parquet-go` v0.33.0）与 ADR-050（合约与数据模型四类型，经主任授权代裁 Accepted、非亲签），计数 51 / 077
 ---
 
 # Architecture Decision Records (ADR) & Operational Decision Records (ODR)
@@ -156,9 +156,10 @@ verified-by: 2026-12-06 新增 ADR-052（平台验收与策略晋级分离，Acc
 | [ODR-077](archive/odr/odr-077-real-money-gate-system-verification.md) | 真钱通道冻结：系统全面验证通过 + 主任明确启动前不接触真钱 | Accepted | Process | 2026-12-01 |
 | [ODR-078](archive/odr/odr-078-usability-audit-remediation-rulings.md) | 2026-12-10 可用性审计整改的八条裁决（D1–D8） | Accepted | Process | 2026-12-13 |
 | [ODR-079](archive/odr/odr-079-qa-system-e2e-workflow-conformance.md) | QA 环境系统级 E2E 测试与「工作流 vs V1/V2/V3 设计」相符性 | Accepted | Audit | 2026-12-13 |
+| [ODR-080](archive/odr/odr-080-index-daily-ownership-to-data.md) | `market.index_daily` 归属迁至 tellurion-data（撤销第三轮裁决 ⑰） | Accepted | Process | 2026-12-13 |
 
 > ODR 正文均保存在 [`archive/odr/`](archive/odr/)；本表保留其状态、类别与日期，不另复制实施记录。
 
 ---
 
-**索引规模**：ADR 51 条（ADR-001~051，含已归档 009/010/012/021/022；050 为经主任授权代裁 Accepted、非亲签）；ODR 79 条（ODR-001~079）。当前状态一律以上方索引表为准。
+**索引规模**：ADR 51 条（ADR-001~051，含已归档 009/010/012/021/022；050 为经主任授权代裁 Accepted、非亲签）；ODR 80 条（ODR-001~080）。当前状态一律以上方索引表为准。
