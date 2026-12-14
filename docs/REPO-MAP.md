@@ -50,21 +50,22 @@ ui ──(HTTP)──► core ◄──(HTTP)── agent
 
 > 本节是这条规则的**唯一处**；`SYSTEM-DESIGN.md` §2 只放指针，避免两处漂移。
 
-**现状（机器可读，2026-12-12 实测 `go.mod`）**：下表是 pin 的**唯一真相源**，由
+**现状（机器可读，2026-12-15 实测 `go.mod`）**：下表是 pin 的**唯一真相源**，由
 `python tools/check_doc_counts.py --workspace <13 仓父目录>` 逐仓比对 `go.mod`；
 改 pin 先改表再改代码，或改完代码回改表 —— 表与 `go.mod` 不一致即红。`—` = 无 Go 模块。
+本次核对：core / agent / analytics 为本工作区 checkout 的 `go.mod`；其余仓取远端 `main` 的 `go.mod`。
 
 <!-- pins:begin -->
 | 仓 | contracts | kit |
 |---|---|---|
-| `tellurion`（core） | v0.32.0 | v0.7.0 |
-| `tellurion-agent` | v0.25.1 | v0.5.0 |
-| `tellurion-data` | v0.25.1 | v0.5.0 |
-| `tellurion-strategy` | v0.32.0 | v0.5.0 |
-| `tellurion-risk` | v0.22.0 | v0.5.0 |
-| `tellurion-analytics` | v0.32.0 | v0.6.0 |
-| `tellurion-orchestration` | v0.32.0 | v0.5.0 |
-| `tellurion-broker` | v0.17.0 | 未引入 |
+| `tellurion`（core） | v0.34.0 | v0.9.0 |
+| `tellurion-agent` | v0.33.0 | v0.9.0 |
+| `tellurion-data` | v0.25.1 | v0.9.0 |
+| `tellurion-strategy` | v0.32.0 | v0.9.0 |
+| `tellurion-risk` | v0.22.0 | v0.9.0 |
+| `tellurion-analytics` | v0.32.0 | v0.9.0 |
+| `tellurion-orchestration` | v0.33.0 | v0.9.0 |
+| `tellurion-broker` | v0.17.0 | v0.9.0 |
 | `tellurion-ui` | — | — |
 | `tellurion-contracts` | — | — |
 | `tellurion-kit` | — | — |
@@ -72,7 +73,7 @@ ui ──(HTTP)──► core ◄──(HTTP)── agent
 | `tellurion-devkit` | v0.32.0 | — |
 <!-- pins:end -->
 
-**库最新发版 tag**：contracts `v0.32.0`、kit `v0.8.0`（2026-12-12 实测本地 tag；发版后本行与上表同步改）。
+**库最新发版 tag**：contracts `v0.34.0`、kit `v0.9.0`（2026-12-15 核对；发版后本行与上表同步改）。
 
 **推进顺序（谁先升、为什么）**
 
@@ -97,7 +98,7 @@ ui ──(HTTP)──► core ◄──(HTTP)── agent
 | `agent` / `ui` → `core` | HTTP | **agent 已于 2026-10-25 S3 删 `replace`、零 import core**；ui 无 Go 依赖 |
 | 服务 ↔ 服务 | **无直接边** | 要共用形状 → 进 contracts；要调用 → HTTP |
 
-> **规则与现状的偏差（2026-11-13 实测）**：pin 现状以上表为准。仍缺的一处是 **`tellurion-analytics` 不引 contracts**（DTO owner 已裁为本仓，见其 `AGENTS.md` §4；`go.mod` 确有该 pin 缺失，不是文档滞后）。`tellurion-risk` 的「零 import contracts」已于 2026-11-11 收口——`go.mod` pin `v0.10.0`，`internal/rule/{errors,hash,model,snapshot}.go` 等 5 个文件 import `contracts/risk`（`RISK-CONTRACTS-SNAPSHOT-MIGRATION` ✅、ADR-040）。规则仍是上面那条，偏差逐仓登记在各仓台账。
+> **规则与现状的偏差（2026-12-15 核对）**：pin 现状以上表为准。`tellurion-analytics` 不引 contracts 的旧缺口**已于 2026-12 收口**——其 `go.mod` 现 pin `contracts v0.32.0`（DTO owner 仍为本仓，见其 `AGENTS.md` §4），此前「`go.mod` 确有该 pin 缺失」的陈述不再成立。`tellurion-risk` 的「零 import contracts」已于 2026-11-11 收口——`go.mod` 现 pin `v0.22.0`（2026-11-11 当时为 `v0.10.0`），`internal/rule/{errors,hash,model,snapshot}.go` 等 5 个文件 import `contracts/risk`（`RISK-CONTRACTS-SNAPSHOT-MIGRATION` ✅、ADR-040）。规则仍是上面那条，偏差逐仓登记在各仓台账。
 
 > **`core ↔ agent` 那条线不是领域依赖（2026-11-11 DDD 审查 C7）**：`agent → core` 是业务调用（提交回测 / 读结果 / 表达式校验）；`core → agent` 只是**前端请求的 HTTP 反代**（`cmd/analysis` 的 proxy 处理器，无领域语义、无落库、无回调）。图上只画 `agent ──► core`，反代不构成上下游客商边；如果将来出现「core 主动调 agent 做业务决策」，必须先立 ADR。
 
