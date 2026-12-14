@@ -25,7 +25,7 @@
 | `ROADMAP-history.md` | 2026-05-03 旧路线图 v1.2 | 被 ROADMAP.md 取代 |
 | `TASKS-2026-10-08-archived.md` | 2026-10-08 任务台账快照 | 被后续台账取代 |
 | `tasks-archive-2026-11.md` | 2026-11-11 归档的已收口任务原文（含检索索引） | 当前台账的历史归档，进 git 不删除 |
-| `tasks-archive-2026-12.md` | 2026-12-08 归档的已收口任务原文（`DOC-V3-M3-WRITEBACK` 与关闭说明） | 当月收口任务的历史归档，进 git 不删除 |
+| `tasks-archive-2026-12.md` | 2026-12 归档的已收口任务原文（`DOC-V3-M3-WRITEBACK` / `DOC-V3-M0-WRITEBACK` 与关闭说明） | 当月收口任务的历史归档，进 git 不删除 |
 | `TASKS-history.md` | Sprint 1–8 旧任务文档 v3.41 | 被新台账取代 |
 | `tasks-phase-2.md` | Phase 4 任务追踪 v1.3 | 已完成 / 前端部分按 ODR-045 废弃 |
 | `test-plan-pre-v2-2026-11-13.md` | 2026-11-13 前 TEST.md 全文（测试策略、环境记录与历史读数） | 2026-11-30由轻量TEST.md承接策略，原文与历史读数保留 |
