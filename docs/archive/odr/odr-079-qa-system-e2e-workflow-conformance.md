@@ -27,7 +27,7 @@
 | F4 | **缺陷** | `/api/auth/audit` 返回 404，系统管理「审计」不可读 | core `cmd/analysis` 未注册该路径（或路径不符） | P10 实测 404 |
 | F5 | **摩擦** | 回测锁值陷阱：表单「滑点率」默认 0.0001，但引擎撮合实际滑点是 0.001；锁 0.0001 → `locked_params_drift` 拒跑 | core 锁值是「实际生效值」而 UI「滑点率」旋钮不等于撮合实际滑点；文案已警告但易踩 | 请求体 `locked_params.slippage_rate=0.0001` vs 实际 0.001，400 精确点名 |
 | F6 | 诚实项·**符合** | 探索返回 `registration_mode=legacy_unfrozen`、`evidence_eligibility=research_only`；手工单明确「五道风控未评估，不是默认通过」 | 设计要求的诚实口径已落地 | 响应体 + 纸交易 preflight 文案 |
-| F7 | 数据缺口 | `market/index` 返回空 `indices:[]`（带 `?symbol=000300.SH` 仍空）；`/api/v1/trading/calendar` 404；告警 `enabled:false`；analytics 仅验过 healthz | data/analytics/alert 装配 | P2/P8 实测 |
+| F7 | 数据缺口·**已修（2026-12-14）** | 根因：QA 的 data-service 缺 `TUSHARE_TOKEN` → `ReferenceRunner` 不接线，`index_daily` 作业以 `reference sync is not wired` 失败（`market.index_daily` 0 行）。修复：qa `qa-app-secrets` 补 `TUSHARE_TOKEN`（值不入 git）+ GitOps `0555995` 用 `secretKeyRef` 注入；随后 3 指数各 133 根已灌，`GET /api/market/index` 非空。仍存余项：`/api/v1/trading/calendar` 404、告警 `enabled:false`、analytics 仅 healthz | data/GitOps + 密钥 | 作业 succeeded 133/133×3；`index_daily` count=399；index 200 真实点位 |
 | F8 | **缺陷** | `/api/review/pending` 返回 `pending:null`，源 `ai_explore` 报 `unavailable`：`review pending upstream status 401: {"error":"missing Authorization header"}` → 审阅台/研究总览「待审阅候选」恒为「—」 | core → agent 的内部调用未带 Authorization（或 agent 侧该读面要求 Bearer 而 core 转发未注入） | `GET /api/review/pending` 响应体；研究总览「待审阅候选 —」截图 |
 | F9 | **缺陷** | `GET /api/ohlcv/:symbol` 只认 `YYYYMMDD`；UI `getOHLCV` 直接传回测结果的 ISO `YYYY-MM-DD` → **400（空体）**，回测报告的**价格图（K 线）取不到数据**（净值曲线/成交明细不受影响，走 `/equity` 与 `/trades`） | core `cmd/analysis/handlers_proxy.go:128`（强制 `YYYYMMDD`）+ UI `pages/BacktestEngine.vue:388`（传 ISO） | compact `start_date=20261201` → 200 真实 bar；ISO `2024-01-01` → 400 |
 
@@ -37,7 +37,7 @@
 |---|---|---|
 | P0 登录闭环 | 未登录→`/login?redirect=/screener`；登录回原页、header 身份区、登出后再拦 | **符合** |
 | P1 导航主链 | 14 侧栏 + `/research`、`/evidence` 共 16 路由均 200、有 header、控制台仅 1 处错误（即 F3） | 基本符合 |
-| P2 数据面 | 股票 5928（active 5584/退市 344，latest 2026-12-10）；数据源在线；合规 boards 齐全；**选股 UI 提交 → `POST /api/screen` 200（`count:50`，表渲染 20 行、`找到 50 只股票` toast）**；K 线 `?start_date=20261201` 200 真实 bar，ISO 400（F9）；`market/index` 仍空（F7） | 部分（F7/F9） |
+| P2 数据面 | 股票 5928（active 5584/退市 344，latest 2026-12-10）；数据源在线；合规 boards 齐全；**选股 UI 提交 → `POST /api/screen` 200（`count:50`，表渲染 20 行、`找到 50 只股票` toast）**；K 线 `?start_date=20261201` 200 真实 bar，ISO 400（F9）；`market/index` 已非空（F7 已修：3 指数各 133 根，`count=399`） | 部分（F7/F9） |
 | P3 回测（Batch 粗验） | 已有报告正常；**新跑同步回测 200 completed**（总收益 0.38%、Sharpe -8.47、回撤 -0.10%、胜率 85.7%、净值曲线/交易明细），历史 7→8；子读面 `GET /{id}/trades`（15 笔）、`/equity`（逐日净值）均 200 | **符合**（F5 摩擦） |
 | P4 策略/AI | `GET /api/strategies` 200（bollinger_mr / convertible_bond / event_driven … 带参数 schema）；策略库页「策略库/编辑器/Copilot 三页合一」+ V1 基线冻结读面；**`POST /api/strategies` 404——写路由未接**（设计已知：入库归 strategy 服务，core 只登记 GET） | 部分（生成/入库未接） |
 | P5 研究主线 | `POST /api/explore/runs` 200，四干预（叫停/指方向/追问/标记）齐全；但**20 次尝试全失败**（`stock_pool_size=0`、`window_bars=0`，`loop.DebateGate` 证据门槛拒交付） | 部分/偏差（见 F6、F8） |
@@ -83,7 +83,7 @@
 - F3 SSE 401：`tellurion-ui`（改带 token 的轮询/或用 cookie）+ `tellurion`（进度端点鉴权形态）。
 - F4 审计 404：`tellurion`（补 `/api/auth/audit` 或改 UI 路径）。
 - F5 锁值陷阱：`tellurion-ui`（表单滑点率与引擎实际滑点口径对齐/明示）。
-- F7 数据缺口：`tellurion-data`（index）。F6 保持。
+- F7 数据缺口：**已修（2026-12-14）**——qa `qa-app-secrets` 补 `TUSHARE_TOKEN`（运维/GitOps，值不入 git）+ `k8s-gitops` `0555995` 用 `secretKeyRef` 注入 data-service；重跑 `index_daily`（3 指数各 133 根、0 失败），`market.index_daily` count=399、`GET /api/market/index` 非空。F6 保持。
 - F8 审阅上游 401：`tellurion`（core→agent 聚合调用补 Authorization/内部鉴权）+ `tellurion-agent`（review pending 读面鉴权口径对齐）。
 - F9 K 线日期格式：`tellurion-ui`（`getOHLCV` 传 `YYYYMMDD`）+ `tellurion`（ohlcv 代理对 ISO 容错或明确报错文案）。
 
