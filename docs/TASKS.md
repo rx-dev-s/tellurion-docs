@@ -24,6 +24,7 @@ verified-by: 2026-12-16 台账瘦身（docs-governance）：活卷只留未完�
 - **偏差登记**：strategy `ee53aea` commit 标题带 BOM（已推送，未改写历史）；analytics 既有迁移重放缺陷 `ANA-MIGRATION-REPLAY-ORDER` ⏸（非本阶段引入）；core 三条既有红未修（P0-C 登记）。
 - **同日全面收口轮补记（2026-12-08 晚）**：五仓全量 `-race` 实测全绿（core 带隔离库 DSN，全 80+ 包 `EXIT=0`）；core **首次真跑真库腿**（`-tags=integration ./pkg/storage/... ./pkg/backtest/...`，隔离库 `tellurion_core_m4_test`）全绿；core 三条既有红**全修**（`E-V44-3` 维持 absent 但理由重登记 + 新增 `mutation.log` 与 `COVERAGE.d` 登记、§八 census 补 0）；`cmd/analysis` 16 个测试文件的 `gin.SetMode` 数据竞争按 AUD-12 规则清除（生产代码零改动）；analytics `ANA-MIGRATION-REPLAY-ORDER` **已修**（`NOT VALID` + 链尾 `VALIDATE`，非空库重放转绿 + 新增 `TestPGAnalysisTypeCheckIsValidated`）。破坏验证合计 18 条（新增第 17/18 条）全还原。**真栈 e2e 仍 `environment_failed` + `not_wired`**（M4 生产装配按裁决延后），CI 未跑 —— 详见[报告](reviews/2026-12-08/v3-m4-result.md) §8。
 - **关闭条件**：报告 + 看板 + 设计 §15 已回写，文档工具链 6 脚本 EXIT=0。关闭后移入归档（待 M4 全部验收跑完后）。
+- **2026-12-16 QA 隔离栈复核**：core `e2e/v3m4` 在 QA 宿主 6/6 PASS；真 analytics HTTP `POST /api/analysis/model-evaluation` 200（`verdict=passed`, `net_of_cost_increment=0.0485`）+ GET 200 + QA PG `analysis.reports` 落行；出口 4 条逐条复跑 PASS；五仓 CI 中 contracts/strategy/orchestration/analytics 绿，core 的 `Doc link check` 红根因为 `docs/TASKS.md` BOM（已去 BOM 修复待推送后绿）。M4 生产装配 `not_wired` 仍在（按裁决）。见[报告](reviews/2026-12-08/v3-m4-result.md) §8.7。
 - **重开条件**：真栈 / CI 跑出结果、Tier 2 选族开工、或上述偏差状态变化时，按本行回写。
 
 ### DOC-14 · NautilusTrader v2.0.0 正式版文档升级（挂起）

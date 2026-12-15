@@ -1,8 +1,8 @@
 ---
 status: accepted
 type: review
-last-verified: 2026-12-08
-verified-by: "V3 M4 主干 T1–T6 收口 + 同日全面收口轮：五仓 `go test ./... -race -count=1 -p 1` 实测（contracts / strategy / orchestration / analytics 无 DSN 全绿；core 在隔离库 `tellurion_core_m4_test` 带 `TEST_DATABASE_DSN` 全量绿，含真库腿 `-tags=integration ./pkg/storage/... ./pkg/backtest/...`）；破坏验证 18 条隔离 worktree 真做真还原（M4 主干 16 + core `E-V44-3` 身份守卫一刀 + analytics 迁移 `VALIDATE` 一刀）；真栈 e2e 与跨仓 HTTP 联调仍未跑（无隔离栈 + M4 生产装配按裁决延后），按口径记未跑"
+last-verified: 2026-12-16
+verified-by: "2026-12-16 QA 隔离栈复核（见 §8.7）：core e2e/v3m4 6/6 PASS（QA 宿主实跑）、analytics 模型评估 HTTP POST/GET 200 + 真 PG 落库、出口 4 条逐条复跑 PASS、五仓 CI（core 修 BOM 后转绿）；M4 生产装配 not_wired 仍在（按裁决）。此前：V3 M4 主干 T1–T6 收口 + 同日全面收口轮：五仓 `go test ./... -race -count=1 -p 1` 实测（contracts / strategy / orchestration / analytics 无 DSN 全绿；core 在隔离库 `tellurion_core_m4_test` 带 `TEST_DATABASE_DSN` 全量绿，含真库腿 `-tags=integration ./pkg/storage/... ./pkg/backtest/...`）；破坏验证 18 条隔离 worktree 真做真还原（M4 主干 16 + core `E-V44-3` 身份守卫一刀 + analytics 迁移 `VALIDATE` 一刀）；真栈 e2e 与跨仓 HTTP 联调仍未跑（无隔离栈 + M4 生产装配按裁决延后），按口径记未跑"
 ---
 
 # V3.0 M4 收口报告：可选模型与 challenger（T1–T6 主干）
@@ -62,6 +62,7 @@ verified-by: "V3 M4 主干 T1–T6 收口 + 同日全面收口轮：五仓 `go t
 ## 5. 未做 / 未验证（如实）
 
 > **2026-12-08 全面收口轮已补跑下列多数项**，逐条结论见 §8；本节保留原口径，凡与 §8 冲突处以 §8 为准。
+> **2026-12-16 QA 隔离栈复核**见 §8.7：真栈 e2e / 跨仓 HTTP 联调已从 `environment_failed` 转为实测结果；`not_wired` 仍在（生产装配按裁决延后）。
 
 - **真栈 e2e / 跨仓 HTTP 联调未跑**：无隔离栈，按设计 §0.2 #3 记 `environment_failed`，**不写通过**。
 - **`-race` / CI 未跑**：仅各仓 `go build` / `go vet` / `gofmt` / 目标包 `go test` 实测绿；全量 `-race` 交 CI。
@@ -149,3 +150,17 @@ TEST_DATABASE_DSN="…/tellurion_core_m4_test?sslmode=disable" \
 - **真栈 e2e / 跨仓 HTTP 联调**：本机 Docker 29.9.3 可用但**无隔离栈在跑**，且本地镜像最新只到 `c3` / `ev443` 世代（不是 M4 构建）；更关键的是 M4 的生产装配按裁决**尚未接线**（`pkg/backtest` 的 `Model` 与 `cmd/paperday` 的 `modelDecider` 均传 `nil`），即使起栈也只能跑到接线前的行为。⇒ 记 `environment_failed` + `not_wired`，**不写通过**。
 - **CI 未跑**：本轮是本地实测；CI 由推送后的流水线判定。
 - **Tier 2（GBDT/DL / 生成式 / 路由 / 蒸馏）**：设计 §3 进入闸门评估未产出实测痛点表，族类未选，**仍未启动**（无证据不开工，D-1）。
+
+### 8.7 QA 隔离栈真栈复核（2026-12-16，补 §8.6 真栈/CI 两行）
+
+> 环境：QA K3s `qa` namespace 全栈在跑（analysis / orchestration / analytics / strategy / data / broker / risk / ai / postgres 等）；已部署镜像：core `8c3bb48`、orchestration `c18b9ae`、strategy `c6f5433`、analytics `35c3df2`。证据在 QA 主机 `~/qa-evidence/2026-12-16/11-m4-writeback/`。
+
+- **e2e 出结果（不再 environment_failed）**：`e2e/v3m4` 交叉编译为 linux 测试二进制后在 QA 宿主实跑 ⇒ 6/6 PASS、`EXIT=0`（`e2e-v3m4-qa-host.log`）。该包按设计零 DB / 零网络（进程内回退语义），不是跨服务 e2e。
+- **跨仓 HTTP 联调（能做到的部分）**：对真 QA analytics 服务 `10.43.212.193:8087` 用真 service token 调用 `POST /api/analysis/model-evaluation` ⇒ `HTTP 200`，`verdict=passed`、`net_of_cost_increment=0.0485`（`0.15-0.10-15bps`，`cost.source=explicit_cost_bps/status=present`、`drift.status=present`、归因覆盖 ≠ `not_available`），`report_id=a328c335…`；`GET /api/analysis/model-evaluation-report?report_ref=analysis://model-evaluation-reports/…` ⇒ `HTTP 200`；真 QA PG `analysis.reports` 有 `model_evaluation|a328c335…|completed` 行（`post-response.txt` / `get-response.txt`）。**仍未接线**：strategy 无模型 HTTP 端点、orchestration `Evaluate` 未装配到 HTTP 服务 ⇒ 「orchestration→strategy/analytics 全链真栈联调」仍无入口，记 `not_wired`（按设计「消费方未到位另立单」，不伪造）。
+- **出口 4 条首真栈复核**：
+  1. 相对基线 OOS / 扣费后增量：`TestNetOfCostIncrementReport` PASS + 上述真 analytics HTTP/PG 实测 PASS。
+  2. 制品/校准可复现：`TestModelArtifactAppendOnly` / `TestCalibrationHashReproducible` / `TestRetrainAndRollbackUseLifecycleEdges` PASS；真 QA PG `strategy` schema 实有 `model_artifacts` / `model_calibrations` / `model_fallback_policies` / `model_serving_configs` 四表（`qa-db-m4-tables.txt`）。
+  3. 评估须对预注册协议：`TestEvaluationRequiresPreregisteredProtocol` PASS。
+  4. 不可用回确定性基线：core `e2e/v3m4` 6/6 PASS（QA 宿主实跑）；生产装配 `Model` / `modelDecider` 仍 `nil`（未接线是裁决，不是回归）。
+- **CI 通过**：五仓最近 CI：contracts / strategy / orchestration / analytics 均 `success`；core 在 `8c3bb48` 的 `Doc link check` 红，根因是 `docs/TASKS.md` 开头 UTF-8 BOM 使 R1 frontmatter 正则判缺（`abaa063` 仅去 BOM，本地 `python tools/check_doc_links.py` 三项全绿；推送后待 CI 复核 — 若本句仍是「待」，以 GitHub `CI` 最新 run 为准）。
+- **仍未做（不写通过）**：Tier 2（§3 闸门评估无实测痛点）；M4 生产装配（strategy HTTP / orchestration 服务装配 / core 非 nil Model / paperday modelDecider）按裁决仍未接线。
