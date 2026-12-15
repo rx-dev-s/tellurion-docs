@@ -1,7 +1,7 @@
 ---
 status: evergreen
-last-verified: 2026-12-13
-verified-by: 2026-12-14 新增 ADR-054（QA 环境控制面：K3s + GitOps 真相源分层与智能体运维边界，Accepted 非亲签），ADR 计数 54；此前 2026-12-13 新增 ODR-080（`market.index_daily` 归属迁 tellurion-data，撤销第三轮裁决 ⑰），ODR 计数 80；此前 2026-12-06 新增 ADR-052（平台验收与策略晋级分离，Accepted 非亲签）与 ADR-053（V3 领域对象 owner/身份边界，Accepted 非亲签，随 M0 前置批准），计数 53 / 077；此前 2026-12-01 新增 ADR-044~049（事件内核 / 因子账本 / 风控契约 / 存储拓扑 / 指标与 TCA / PIT），ADR-002 改标 Superseded by ADR-047；计数同步 49 / 077；同日再增 ADR-051（文件湖列式依赖 `parquet-go/parquet-go` v0.33.0）与 ADR-050（合约与数据模型四类型，经主任授权代裁 Accepted、非亲签），计数 51 / 077
+last-verified: 2026-12-16
+verified-by: 2026-12-16 新增 ADR-055（手工单两个风险参数的可编辑配置面，Accepted 非亲签，正文由 core 承载），ADR 计数 55；此前 2026-12-14 新增 ADR-054（QA 环境控制面：K3s + GitOps 真相源分层与智能体运维边界，Accepted 非亲签），ADR 计数 54；此前 2026-12-13 新增 ODR-080（`market.index_daily` 归属迁 tellurion-data，撤销第三轮裁决 ⑰），ODR 计数 80；此前 2026-12-06 新增 ADR-052（平台验收与策略晋级分离，Accepted 非亲签）与 ADR-053（V3 领域对象 owner/身份边界，Accepted 非亲签，随 M0 前置批准），计数 53 / 077；此前 2026-12-01 新增 ADR-044~049（事件内核 / 因子账本 / 风控契约 / 存储拓扑 / 指标与 TCA / PIT），ADR-002 改标 Superseded by ADR-047；计数同步 49 / 077；同日再增 ADR-051（文件湖列式依赖 `parquet-go/parquet-go` v0.33.0）与 ADR-050（合约与数据模型四类型，经主任授权代裁 Accepted、非亲签），计数 51 / 077
 ---
 
 # Architecture Decision Records (ADR) & Operational Decision Records (ODR)
@@ -66,6 +66,7 @@ verified-by: 2026-12-14 新增 ADR-054（QA 环境控制面：K3s + GitOps 真�
 | [ADR-052](adr/adr-052-platform-acceptance-vs-strategy-promotion.md) | **平台验收与策略晋级分离**：平台可用负结论验收成功，冠军仍需预注册 OOS；V2 工程门禁不回溯改写 | **Accepted**（2026-12-06；本轮用户确认口径，非亲签） | 2026-12-06 |
 | [ADR-053](adr/adr-053-v3-domain-ownership-and-identity.md) | **V3 领域对象 owner 与身份边界**：聚合对象引用既有权威，不建第二账本；`StrategyDefinition` 是新聚合，不改义 `asset.Definition` / `pkg/mining` | **Accepted**（2026-12-06；主任批准 M0 前置，非亲签） | 2026-12-06 |
 | [ADR-054](adr/adr-054-qa-cluster-gitops-and-agent-ops.md) | **QA 环境控制面：K3s + GitOps 真相源分层与智能体运维边界**：读走社区 MCP、写走白名单网关、期望状态只经 git | **Accepted**（2026-12-14；本轮用户逐项确认口径，非亲签） | 2026-12-14 |
+| [ADR-055](https://github.com/ruoxizhnya/tellurion/blob/main/docs/design/adr-055-manual-order-risk-params.md) | **手工单两个风险参数的可编辑配置面**（`manual-order-risk-params`）：换手日账日度比例与流动性门参与率上限可编辑，持久化真相落库（只增表） | **Accepted**（2026-12-16；主任指令按 B 路线落地，正文由 core 承载、非亲签） | 2026-12-16 |
 
 > **ADR-050 为授权代裁 Accepted**：主任 2026-12-01 授权本轮定案，按 ADR-042 同口径注明「非亲签」；五项开放口径的裁决（`contract_id` 全局唯一、`tenor` 词表、`ClauseState` 五态、跨仓枚举暂不并入等）见该 ADR §5。`I-V16.P6` 对 D-14/D-15/D-16/D-20 的阻塞状态随之改为「已裁决、可施工」。
 
@@ -163,4 +164,4 @@ verified-by: 2026-12-14 新增 ADR-054（QA 环境控制面：K3s + GitOps 真�
 
 ---
 
-**索引规模**：ADR 54 条（ADR-001~054，含已归档 009/010/012/021/022；050 为经主任授权代裁 Accepted、非亲签）；ODR 80 条（ODR-001~080）。当前状态一律以上方索引表为准。
+**索引规模**：ADR 55 条（ADR-001~055，含已归档 009/010/012/021/022；050 为经主任授权代裁 Accepted、非亲签；055 正文由 core `docs/design/adr-055-manual-order-risk-params.md` 承载，本仓只登记索引）；ODR 80 条（ODR-001~080）。当前状态一律以上方索引表为准。
