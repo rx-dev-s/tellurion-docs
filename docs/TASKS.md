@@ -12,19 +12,19 @@ verified-by: 2026-12-16 台账瘦身（docs-governance）：活卷只留未完�
 
 ## 开放事项
 
-### DOC-V3-M4-WRITEBACK · V3.0 M4 主干实现结果回写 🔶 2026-12-08（部分交付：实现完成、验收未全跑）
+### DOC-V3-M4-WRITEBACK · V3.0 M4 主干实现结果回写 🔶 2026-12-08（部分交付：QA 真栈复核已出结果，生产装配 not_wired 仍未接线）
 
 - **状态订正（2026-12-16）：✅ → 🔶。** 原标题按「回写单交付」记 ✅，而正文自述「实现完成、验收部分未跑」，标题与实质不一致；按 `05` §8 的「未跑即未完成」口径，本单实质 = 部分交付、验收未验证，故改 🔶，**不写「M4 完成」**。下方 2026-12-08 各条为当时原文，逐字保留、不改写。
 - **已交付（可复核）**：T1–T6 落五仓 + 契约 `v0.32.0`（`model` 五形状，导出面 963→1008）+ 四仓升 pin 并 push；16 条破坏验证全还原；出口 4 条 in-process 逐条映射（[报告](reviews/2026-12-08/v3-m4-result.md) §2）；报告 / 看板 / 设计 §15 已回写；同日补记项（五仓 `-race` 全绿、core 首次真跑真库腿、core 三条既有红全修、analytics `ANA-MIGRATION-REPLAY-ORDER` 已修）见同报告 §8。
-- **未验证（不冒充通过）**：真栈 e2e 仍 `environment_failed` + `not_wired`（M4 生产装配按裁决延后）；跨仓 HTTP 联调未跑；CI 未跑；出口 4 条只在 in-process 复核，未在真栈上验证；Tier 2（GBDT/DL / 生成式 / 路由 / 蒸馏）未启动（§3 闸门未产实测痛点、族类未选）。
-- **关闭前置（不变）**：原「关闭条件」仍成立 —— 需真栈 / CI 跑出结果且出口在真栈可复核；未满足前本单留在开放事项，不改写为已完成。
+- **未验证（不冒充通过）**：2026-12-16 QA 隔离栈已出结果（见[报告](reviews/2026-12-08/v3-m4-result.md) §8.7）：core `e2e/v3m4` 在 QA 宿主 6/6 PASS；真 analytics HTTP `POST /api/analysis/model-evaluation` 200 + GET 200 + QA PG `analysis.reports` 落行；出口 4 条逐条复跑 PASS（其中 1/2 真栈可复核）。**仍未接线**：strategy 无模型 HTTP 端点、orchestration `Evaluate` 未装配到服务、core 生产 `Model`/`modelDecider` 仍传 nil ⇒ 「orchestration→strategy/analytics 全链真栈联调」与出口 3/4 的真栈入口仍不存在（记 `not_wired`，不冒充通过）；Tier 2（GBDT/DL / 生成式 / 路由 / 蒸馏）未启动（§3 闸门未产实测痛点、族类未选）。
+- **关闭前置（2026-12-16 更新）**：真栈 e2e 已出结果（core `e2e/v3m4` 6/6 PASS on QA 宿主）、五仓 CI 已绿（core 文档 BOM 红在 `abaa063`、归档链接红在 `b3e67b1` 修复，`CI` run `49670583100` success）；仍缺「出口 3/4 真栈可复核」——受 M4 生产装配 `not_wired` 阻塞，本单维持 🔶，待消费方接线后关闭。
 - **目标**：把 M4 主干 T1–T6 的实现结果回写到文档：契约版本、各仓提交、出口逐条映射、破坏验证、未跑项与偏差。
 - **收口事实（2026-12-08）**：T1–T6 落五仓 —— contracts `d63dadd`/`v0.32.0`（`model` 五形状，导出面 963→1008）、strategy `ee53aea`、orchestration `99c9add`、core `229d939`+`8c1efc3`+`2390f98`、analytics `2678147`；四仓 pin `v0.32.0` 并 push；16 条破坏验证全还原。出口 4 条均 in-process 可复核（[报告](reviews/2026-12-08/v3-m4-result.md) §2）。
 - **按「未跑即未完成」**：真栈 e2e / 跨仓 HTTP 联调 / `-race` / CI 未跑 ⇒ 状态写「实现完成、验收部分未跑」，**不写「M4 完成」**；Tier 2（GBDT/DL / 生成式 / 路由 / 蒸馏）未启动（§3 闸门评估未产实测痛点、族类未选）。
 - **偏差登记**：strategy `ee53aea` commit 标题带 BOM（已推送，未改写历史）；analytics 既有迁移重放缺陷 `ANA-MIGRATION-REPLAY-ORDER` ⏸（非本阶段引入）；core 三条既有红未修（P0-C 登记）。
 - **同日全面收口轮补记（2026-12-08 晚）**：五仓全量 `-race` 实测全绿（core 带隔离库 DSN，全 80+ 包 `EXIT=0`）；core **首次真跑真库腿**（`-tags=integration ./pkg/storage/... ./pkg/backtest/...`，隔离库 `tellurion_core_m4_test`）全绿；core 三条既有红**全修**（`E-V44-3` 维持 absent 但理由重登记 + 新增 `mutation.log` 与 `COVERAGE.d` 登记、§八 census 补 0）；`cmd/analysis` 16 个测试文件的 `gin.SetMode` 数据竞争按 AUD-12 规则清除（生产代码零改动）；analytics `ANA-MIGRATION-REPLAY-ORDER` **已修**（`NOT VALID` + 链尾 `VALIDATE`，非空库重放转绿 + 新增 `TestPGAnalysisTypeCheckIsValidated`）。破坏验证合计 18 条（新增第 17/18 条）全还原。**真栈 e2e 仍 `environment_failed` + `not_wired`**（M4 生产装配按裁决延后），CI 未跑 —— 详见[报告](reviews/2026-12-08/v3-m4-result.md) §8。
 - **关闭条件**：报告 + 看板 + 设计 §15 已回写，文档工具链 6 脚本 EXIT=0。关闭后移入归档（待 M4 全部验收跑完后）。
-- **2026-12-16 QA 隔离栈复核**：core `e2e/v3m4` 在 QA 宿主 6/6 PASS；真 analytics HTTP `POST /api/analysis/model-evaluation` 200（`verdict=passed`, `net_of_cost_increment=0.0485`）+ GET 200 + QA PG `analysis.reports` 落行；出口 4 条逐条复跑 PASS；五仓 CI 中 contracts/strategy/orchestration/analytics 绿，core 的 `Doc link check` 红根因为 `docs/TASKS.md` BOM（已去 BOM 修复待推送后绿）。M4 生产装配 `not_wired` 仍在（按裁决）。见[报告](reviews/2026-12-08/v3-m4-result.md) §8.7。
+- **2026-12-16 QA 隔离栈复核**：core `e2e/v3m4` 在 QA 宿主 6/6 PASS；真 analytics HTTP `POST /api/analysis/model-evaluation` 200（`verdict=passed`, `net_of_cost_increment=0.0485`）+ GET 200 + QA PG `analysis.reports` 落行；出口 4 条逐条复跑 PASS；五仓 CI 中 contracts/strategy/orchestration/analytics 绿，core 的 `Doc link check` 红根因为 `docs/TASKS.md` BOM（`abaa063` 去 BOM）+ 归档 30 条相对链接失效（`b3e67b1` 只修链接），推送后 `CI` run `49670583100` success。M4 生产装配 `not_wired` 仍在（按裁决）。见[报告](reviews/2026-12-08/v3-m4-result.md) §8.7。
 - **重开条件**：真栈 / CI 跑出结果、Tier 2 选族开工、或上述偏差状态变化时，按本行回写。
 
 ### DOC-14 · NautilusTrader v2.0.0 正式版文档升级（挂起）

@@ -162,5 +162,5 @@ TEST_DATABASE_DSN="…/tellurion_core_m4_test?sslmode=disable" \
   2. 制品/校准可复现：`TestModelArtifactAppendOnly` / `TestCalibrationHashReproducible` / `TestRetrainAndRollbackUseLifecycleEdges` PASS；真 QA PG `strategy` schema 实有 `model_artifacts` / `model_calibrations` / `model_fallback_policies` / `model_serving_configs` 四表（`qa-db-m4-tables.txt`）。
   3. 评估须对预注册协议：`TestEvaluationRequiresPreregisteredProtocol` PASS。
   4. 不可用回确定性基线：core `e2e/v3m4` 6/6 PASS（QA 宿主实跑）；生产装配 `Model` / `modelDecider` 仍 `nil`（未接线是裁决，不是回归）。
-- **CI 通过**：五仓最近 CI：contracts / strategy / orchestration / analytics 均 `success`；core 在 `8c3bb48` 的 `Doc link check` 红，根因是 `docs/TASKS.md` 开头 UTF-8 BOM 使 R1 frontmatter 正则判缺（`abaa063` 仅去 BOM，本地 `python tools/check_doc_links.py` 三项全绿；推送后待 CI 复核 — 若本句仍是「待」，以 GitHub `CI` 最新 run 为准）。
+- **CI 通过**：五仓最近 CI：contracts / strategy / orchestration / analytics 均 `success`；core 在 `8c3bb48` 的 `Doc link check` 红，根因是 `docs/TASKS.md` 开头 UTF-8 BOM 使 R1 frontmatter 正则判缺（`abaa063` 仅去 BOM 修掉第一处）；`abaa063` CI 仍红在 `--include-archive` 腿：归档 `tasks-archive-2026-12.md` 30 条相对链接缺/多一层前缀（`b3e67b1` 按归档只修链接例外修层级）；`b3e67b1` 推送后 GitHub `CI` run `49670583100` `success`、同 commit `Build & Deploy to QA` `success`。
 - **仍未做（不写通过）**：Tier 2（§3 闸门评估无实测痛点）；M4 生产装配（strategy HTTP / orchestration 服务装配 / core 非 nil Model / paperday modelDecider）按裁决仍未接线。
