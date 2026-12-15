@@ -48,7 +48,7 @@ verified-by: 2026-12-14 新增 ADR-054（QA 环境控制面：K3s + GitOps 真�
 
 1. **确认任务包**：读取工单 ID、目标 / 非目标、允许范围、验收命令与依赖；没有工单不为目标设计自行立施工项。
 2. **定位现行边界**：在 [REPO-MAP](REPO-MAP.md) 找 owner 仓与数据归属，再读 [SYSTEM-DESIGN](SYSTEM-DESIGN.md) 的相关链路 / 原则节。
-3. **应用目标门禁**：仅当任务涉及 v2.0，读取 [目标架构](design/v2-0-target-architecture.md) 对应 Phase 的前置、动作与退出门禁；不得把未来态写成现状。V3.0 仍是目标提案：M0 按 [M0 实现设计](design/v3-0-m0-implementation-design.md) 执行；M1–M4 另需单独授权，不得从白皮书自行派单。
+3. **应用目标门禁**：仅当任务涉及 v2.0，读取 [目标架构](design/v2-0-target-architecture.md) 对应 Phase 的前置、动作与退出门禁；不得把未来态写成现状。V3.0 的阶段范围以各自实现设计为准（M0 / M1 / M2 / M3 / M4 设计稿均在 `design/` 下），**不得从白皮书自行派单**；各阶段实际完成度看 [TASKS.md](TASKS.md) 与对应结果报告，不看白皮书愿景描述。
 4. **展开仓级索引**：通过 [SERVICE-INDEX](SERVICE-INDEX.md) 进入 owner 仓的架构、契约与台账，不依据入口摘要推断实现。
 5. **读取仓内规则**：先读 owner 仓根目录 `AGENTS.md` 与其 `docs/README.md`，遵守该仓分支、构建、测试和提交约束。
 6. **读取实现契约**：服务仓按需读 `docs/ARCHITECTURE.md` 与 `docs/{db-schema,api-schema,dataflow}.md`；core 改读 [ARCHITECTURE](https://github.com/ruoxizhnya/tellurion/blob/main/docs/ARCHITECTURE.md)、[SPEC](https://github.com/ruoxizhnya/tellurion/blob/main/docs/SPEC.md)、[openapi.yaml](https://github.com/ruoxizhnya/tellurion/blob/main/docs/openapi.yaml) 和 [postgres.go 内联 DDL](https://github.com/ruoxizhnya/tellurion/blob/main/pkg/storage/postgres.go)。
