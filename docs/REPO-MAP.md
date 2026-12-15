@@ -1,7 +1,7 @@
 ---
 status: evergreen
-last-verified: 2026-12-12
-verified-by: 2026-12-12 补记第 13 仓 tellurion-devkit（仓表行与 pin 行），并按 13 仓 `go.mod` 回填 pin 表（原 10 处漂移清零）；`check_doc_counts.py --workspace` 工作区腿已复跑。
+last-verified: 2026-12-15
+verified-by: 2026-12-15 清漂移：contracts 行 / kit 行各撤一处「未引入」旧陈述（analytics 已 pin contracts `v0.32.0`、broker 已 pin kit `v0.9.1`，均按远端 `main` 的 `go.mod` 实测）；连带把 pin 表 kit 列与「库最新发版 tag」同步到 `v0.9.1`（8 个 Go 模块实测一致），上次 2026-12-12 回填 13 仓 pin 时该列停在 `v0.9.0`。
 ---
 
 # 仓地图（REPO MAP）
@@ -10,13 +10,13 @@ verified-by: 2026-12-12 补记第 13 仓 tellurion-devkit（仓表行与 pin 行
 >
 > **定位（ADR-036，2026-10-26）**：`tellurion` = 仪器单体；`agent` / `ui` = 应用；`contracts` / `kit` = 库（数据/契约 vs 工具）；六个能力仓 = **服务**，按 G0（可部署）→ G1（接口）→ G2（数据）→ G3（消费者）→ G4（可运维）过门。**G0/G1/G2 并行，G3 切读串行，G4 各服务收口**；服务仓必须自有 `Dockerfile + deploy/ + config/`，部署真相 = compose，K8s 非必需。
 
-> **本表以各仓 `go.mod` / `docs/api-schema.md` 为准（最后核对 2026-12-12）。** 端点数只写"面"不复制路由表；数字对不上时先改本表附注的实测口径，再回改该仓契约。
+> **本表以各仓 `go.mod` / `docs/api-schema.md` 为准（最后核对 2026-12-15）。** 端点数只写"面"不复制路由表；数字对不上时先改本表附注的实测口径，再回改该仓契约。
 
 | # | 仓 | 类型 | module path | 管什么 | **明确不管** | 拥有 schema | 对外面 | 状态 |
 |---|---|---|---|---|---|---|---|---|
 | 1 | `tellurion` | 应用（core） | `tellurion` | 回测引擎 / 策略运行时 / 撮合 / 组合结算 / 仪器域存储 / 内核装配 | 不提供 AI 生成能力；不做前端；**不可被任何仓 import** | `quant` + `audit`（另有未加 schema 前缀的因子/用户/审计表、一条 `market.index_daily`，以及**表粒度例外** `run.backtest_results`——见本节注） | HTTP API（前端在 `tellurion-ui` 仓） | 生产代码 |
-| 2 | `tellurion-contracts` | 库 | `github.com/ruoxizhnya/tellurion-contracts` | port / DTO / 值对象 / 契约（`RunSpec`·`SignalSpec`·`ResultSpec`·`EngineRunner`·`dataprotocol`·`run`·`broker`·`risk`）/ 哨兵错误 / abi 常量 | **零实现、零 DB、零配置类型**（`Config`/`Options`/`Impl` 禁入） | 无 | Go package | 已发版；各仓 pin 见 §版本 pin 表，analytics 未引入的「待升」登记在该仓台账 |
-| 3 | `tellurion-kit` | 库 | `github.com/ruoxizhnya/tellurion-kit` | logging / errors / id / decimal / statistics / httpclient / httpserver / auth{z} / observability / clock / sandbox / db | **任何业务概念**；**任何表结构**（`db` 只给连接/DSN/迁移执行能力） | 无 | Go package | 已发版；各仓 pin 见 §版本 pin 表，broker 未引入 |
+| 2 | `tellurion-contracts` | 库 | `github.com/ruoxizhnya/tellurion-contracts` | port / DTO / 值对象 / 契约（`RunSpec`·`SignalSpec`·`ResultSpec`·`EngineRunner`·`dataprotocol`·`run`·`broker`·`risk`）/ 哨兵错误 / abi 常量 | **零实现、零 DB、零配置类型**（`Config`/`Options`/`Impl` 禁入） | 无 | Go package | 已发版；各仓 pin 见 §版本 pin 表（analytics 已 pin `v0.32.0`，2026-12-15 核对 `go.mod`） |
+| 3 | `tellurion-kit` | 库 | `github.com/ruoxizhnya/tellurion-kit` | logging / errors / id / decimal / statistics / httpclient / httpserver / auth{z} / observability / clock / sandbox / db | **任何业务概念**；**任何表结构**（`db` 只给连接/DSN/迁移执行能力） | 无 | Go package | 已发版；各仓 pin 见 §版本 pin 表（broker 已 pin `v0.9.1`，2026-12-15 核对 `go.mod`） |
 | 4 | `tellurion-agent` | 应用 | `tellurion-agent` | AI 实验员：探索循环 / 代码生成 / pipeline / 工具注册表 / 研究域数据自持 | 不在进程内跑引擎；不直连 core 业务表；不逐 bar 远程 | `ai`（已自持；core 遗留 `experiments`/`factor_hypothesis` 已于 2026-11-10 退役） | HTTP（:8086 缺省） | 生产代码（**S3 已落**：删 `replace`、零 import core）；pin 见 §版本 pin 表 |
 | 5 | `tellurion-ui` | 应用 | —（无 `go.mod`） | 前端：回测 / 数据同步 / 研究 / 风控 / 运维页面 | 不直连 DB；不复制 `openapi.yaml`；不在前端做业务裁决 | 无 | 浏览器 | 生产代码 |
 | 6 | `tellurion-data` | 服务 | `tellurion-data` | 数据面唯一入口：connector → 归一化 → 存储 → aggregator；PIT / `visible_at` 守卫 | 不提供逐 bar / 逐笔取数；不做因子**计算**；不存回测结果 | `market` / `ingest` | 28 条路由：`/datasets/*`、`/ingest/points`、`/api/ingest/raw`、`/api/evidence*`、`/api/sync/*`、6 条 core 只读兼容面（`/factors/{name}@{hash}` 已于裁-14 撤除，路由不存在） | 已实装：`cmd/dataservice` :8081 + 25 张表（`market` 21 + `ingest` 4）；G0–G4 全绿（`SVC-DATA-G3` ✅ 2026-11-10），**生产 :8081 已由本仓提供**（core `cmd/data` 于 2026-11-08 删除）；pin 见 §版本 pin 表 |
@@ -53,19 +53,19 @@ ui ──(HTTP)──► core ◄──(HTTP)── agent
 **现状（机器可读，2026-12-15 实测 `go.mod`）**：下表是 pin 的**唯一真相源**，由
 `python tools/check_doc_counts.py --workspace <13 仓父目录>` 逐仓比对 `go.mod`；
 改 pin 先改表再改代码，或改完代码回改表 —— 表与 `go.mod` 不一致即红。`—` = 无 Go 模块。
-本次核对：core / agent / analytics 为本工作区 checkout 的 `go.mod`；其余仓取远端 `main` 的 `go.mod`。
+本次核对（2026-12-15）：8 个 Go 模块全部取远端 `main` 的 `go.mod`。
 
 <!-- pins:begin -->
 | 仓 | contracts | kit |
 |---|---|---|
-| `tellurion`（core） | v0.34.0 | v0.9.0 |
-| `tellurion-agent` | v0.33.0 | v0.9.0 |
-| `tellurion-data` | v0.25.1 | v0.9.0 |
-| `tellurion-strategy` | v0.32.0 | v0.9.0 |
-| `tellurion-risk` | v0.22.0 | v0.9.0 |
-| `tellurion-analytics` | v0.32.0 | v0.9.0 |
-| `tellurion-orchestration` | v0.33.0 | v0.9.0 |
-| `tellurion-broker` | v0.17.0 | v0.9.0 |
+| `tellurion`（core） | v0.34.0 | v0.9.1 |
+| `tellurion-agent` | v0.33.0 | v0.9.1 |
+| `tellurion-data` | v0.25.1 | v0.9.1 |
+| `tellurion-strategy` | v0.32.0 | v0.9.1 |
+| `tellurion-risk` | v0.22.0 | v0.9.1 |
+| `tellurion-analytics` | v0.32.0 | v0.9.1 |
+| `tellurion-orchestration` | v0.33.0 | v0.9.1 |
+| `tellurion-broker` | v0.17.0 | v0.9.1 |
 | `tellurion-ui` | — | — |
 | `tellurion-contracts` | — | — |
 | `tellurion-kit` | — | — |
@@ -73,7 +73,7 @@ ui ──(HTTP)──► core ◄──(HTTP)── agent
 | `tellurion-devkit` | v0.32.0 | — |
 <!-- pins:end -->
 
-**库最新发版 tag**：contracts `v0.34.0`、kit `v0.9.0`（2026-12-15 核对；发版后本行与上表同步改）。
+**库最新发版 tag**：contracts `v0.34.0`、kit `v0.9.1`（2026-12-15 核对；发版后本行与上表同步改）。
 
 **推进顺序（谁先升、为什么）**
 
