@@ -1,30 +1,16 @@
 ---
 status: active
 last-verified: 2026-12-16
-verified-by: 2026-12-16 `DOC-V3-M4-WRITEBACK` 状态订正（只改文档）：标题 ✅ → 🔶（部分交付：实现完成、验收未全跑），补「已交付 / 未验证 / 关闭前置」三条，原文保留不删；此前 2026-12-15 `DOC-V3-M0-WRITEBACK` ✅ 关闭（逐仓核对 contracts / orchestration / core / agent：M0 出口 5 条 + 阶段门 7 条全部 done，依据 docs/reviews/2026-12-07/v3-m0-result.md；orchestration 主账标题仍 🔶、core 无独立 M0 工单、未闭合边界均如实记录；原文移入 docs/archive/tasks-archive-2026-12.md）；此前 2026-12-08 新增 `DOC-V3-M4-DESIGN`（M4 设计稿 + 闸门评估 + 拆单，未授权）；`DOC-V3-M3-WRITEBACK` ✅ 关闭（M3 三段报告 + 出口/阶段门判定 + 设计偏差登记，原文移入 `docs/archive/tasks-archive-2026-12.md`）；此前记录：2026-12-06 ADR-052 维持 Accepted、ADR-053 由 Proposed 转 Accepted（均非亲签），新增 M0 实现设计，并把 `DOC-V3-DECISION-REVIEW` 改为 `DOC-V3-M0-WRITEBACK`（等待实现回写）；此前 2026-11-30 `DOC-V2-ADR-BACKLOG` ✅ 收口（验收=三条各有明确状态且与目标 §9/`ADR.md`/各仓台账一致；② 判定「不起草」：触发链 `CORE-V2-P2A-MONITOR-WIRING` ⏸→`CORE-V2-P1D-FREEZE-V1` ⏸→P1b→`CORE-S1-EXIT-EVIDENCE` ⏸ 全部未达成且无可复核校准证据，原文、理由与证据链移入归档）；同日 DOC-14 重查上游（仍为 `v2.0.0rc9`，2026-11-10 发布，无正式版，维持 ⏸）；此前：ODR-075 D4 落账后按主任授权代裁六条（新增 `adr-042` 并推进 **Accepted**，注明「经主任授权本轮代裁、非亲签」；`ADR.md` 与 `docs/README.md` 计数同步 42 条 / ODR 001–075）
+verified-by: 2026-12-16 台账瘦身（docs-governance）：活卷只留未完成事项——`DOC-V3-M4-DESIGN` ✅ 原文移入 [2026-12 归档](archive/tasks-archive-2026-12.md#DOC-V3-M4-DESIGN)；`DOC-V3-M0-WRITEBACK` / `DOC-V3-M3-WRITEBACK` 正文与本仓归档重复，去重后只留归档指针（同一段历史只留一份）；`DOC-V3-M4-WRITEBACK` 维持 🔶（同日状态订正，原文与新增三条逐字保留）；`DOC-14` 维持 ⏸。此前 2026-12-16 `DOC-V3-M4-WRITEBACK` 状态订正（标题 ✅ → 🔶，补「已交付 / 未验证 / 关闭前置」三条，原文不删）；此前 2026-12-15 `DOC-V3-M0-WRITEBACK` ✅ 关闭（逐仓核对 contracts / orchestration / core / agent：M0 出口 5 条 + 阶段门 7 条全部 done，依据 docs/reviews/2026-12-07/v3-m0-result.md；orchestration 主账标题当时仍 🔶、core 无独立 M0 工单、未闭合边界均如实记录；原文移入 docs/archive/tasks-archive-2026-12.md）；此前 2026-12-08 新增 `DOC-V3-M4-DESIGN`（M4 设计稿 + 闸门评估 + 拆单，未授权）；`DOC-V3-M3-WRITEBACK` ✅ 关闭（M3 三段报告 + 出口/阶段门判定 + 设计偏差登记，原文移入 `docs/archive/tasks-archive-2026-12.md`）；此前记录：2026-12-06 ADR-052 维持 Accepted、ADR-053 由 Proposed 转 Accepted（均非亲签），新增 M0 实现设计，并把 `DOC-V3-DECISION-REVIEW` 改为 `DOC-V3-M0-WRITEBACK`（等待实现回写）；此前 2026-11-30 `DOC-V2-ADR-BACKLOG` ✅ 收口（验收=三条各有明确状态且与目标 §9/`ADR.md`/各仓台账一致；② 判定「不起草」：触发链 `CORE-V2-P2A-MONITOR-WIRING` ⏸→`CORE-V2-P1D-FREEZE-V1` ⏸→P1b→`CORE-S1-EXIT-EVIDENCE` ⏸ 全部未达成且无可复核校准证据，原文、理由与证据链移入归档）；同日 DOC-14 重查上游（仍为 `v2.0.0rc9`，2026-11-10 发布，无正式版，维持 ⏸）；此前：ODR-075 D4 落账后按主任授权代裁六条（新增 `adr-042` 并推进 **Accepted**，注明「经主任授权本轮代裁、非亲签」；`ADR.md` 与 `docs/README.md` 计数同步 42 条 / ODR 001–075）
 ---
 
 # TASKS — 知识库维护
 
 > 本页只放未完成的知识库维护事项：导航、坏链、过时声明和索引。跨仓施工任务只在 core 台账，不在此双写。
+>
+> **归档指针**：已收口（✅ / ❌）条目的目标、边界、验收、施工记录与关闭说明一律在 [2026-12 归档](archive/tasks-archive-2026-12.md) 与 [2026-11 归档](archive/tasks-archive-2026-11.md)；本页不保留其正文（同一段历史只留一份），逐条入口见文末表。
 
 ## 开放事项
-
-### DOC-V3-M0-WRITEBACK · V3.0 M0 实现结果的文档回写 ✅ 2026-12-15（已移入[归档](archive/tasks-archive-2026-12.md#DOC-V3-M0-WRITEBACK)）
-
-- **收口（2026-12-15 逐仓核对）**：M0 出口 5 条 + 阶段门 7 条全部 done（#1 带边界；#4 由 orchestration `7bf832a` 七处旧读面标记补齐；#6 由 `fa496b5` 六条 registration mutation + Staticcheck 转绿补齐），依据 [M0 结果回写](reviews/2026-12-07/v3-m0-result.md) 与 [看板](V3-HANDOFF/07-阶段进度看板.md) §2.3 / §2.4；[M0 实现设计](design/v3-0-m0-implementation-design.md) §14 已同步。
-- **逐仓状态**：contracts `CONTRACTS-V3-M0-RESEARCH` ✅（2026-12-06，`v0.25.0` / `v0.25.1`）；agent `AGENT-V3-M0-PROTOCOL-CONSUME` ✅ 与 `AGENT-V3-M0-RESEARCH-CONTEXT-CONSUME` ✅（均 2026-12-07）；orchestration 的 C1 / C3 / 出口 #4 / 阶段门 #6（`2d5b017` / `c78c55f` / `7bf832a` / `fa496b5`）均已落 `origin/main`，但其主账标题仍标 🔶 —— 剩余 ③「agent 侧 `ResearchContext` 消费」已在 agent 仓 ✅，标题未回写；core 无独立 M0 工单（M0 未改 core 代码，基线 `e0f968e`），core 侧成本 / seed 执行期复验由后续 `I-V40.P3`（2026-12-09）补齐；data `3f1c445` / analytics `724597a` 见报告 §1。
-- **仍未闭合（保留，不写成通过）**：legacy 回测锁值来源未裁决（agent / core）；冻结 `base_run_spec.strategy=momentum` 未被 agent 消费；`GET /api/backtest/{id}/report` 仍未登记 core 分析面能力表；三态 `passed` 无真实触发；agent `research-contexts` 与 orchestration `evidence-pack` 的 503 分支未做真栈故障注入。
-- **边界**：只做文档回写与状态同步；不改业务仓代码、不合并六分支、不打 kit tag、不派生 M1–M4。原文与逐仓核对明细见[归档](archive/tasks-archive-2026-12.md#DOC-V3-M0-WRITEBACK)。
-
-### DOC-V3-M4-DESIGN · V3.0 M4 实现设计与进入闸门 ✅ 2026-12-08（已批准；主干实现回写见下条）
-
-- **目标**：在 M4 未授权前提下，产出 [M4 实现设计](design/v3-0-m4-implementation-design.md)（D-1~D-8 裁决、`contracts/model` 五形状、canonical、三态 fail-closed、存储 owner、复用 M3 八态、T0–T6 主干 + Tier 2 族内、出口映射）并把 M3 收口缺口列为 M4 前置（设计 §0.2）。
-- **当前事实（2026-12-08）**：M3 为「实现完成、验收部分未跑」（出口 #3 partial / 四仓未 push / CI 与 `-race` 未跑 / analytics `analysis_type` CHECK 未扩）；M4 首切片采用「进入闸门评估先于族类选型」，族类未定；**2026-12-08 用户授权逐项批准 D-1~D-8（细化见设计 §4.0），先 Phase 0 再实现 M4；M3 #5 漂移 owner 裁为 core 计算 / analytics 报告**。
-- **验收**：① 设计稿 14 节齐全，D-1~D-8 各有裁决/理由/代价/备选/状态；② §3 评估表四维 + 三件齐决策规则 + 族类映射；③ §10 T 表每单有仓/产出/验收/破坏验证；④ §11 四条出口逐条映射；⑤ 文档工具链 6 脚本 EXIT=0。
-- **边界**：只做设计与拆单；不写业务代码、不发版、不升下游 pin、不写各仓 `docs/TASKS.md`、不 push。
-- **关闭条件**：设计稿已获批准（2026-12-08）；Phase 0（M3 前置 #1–#4 收口 + #5 漂移落地）完成即转 M4 施工。
-- **重开条件**：M4 授权、族类经 §3 闸门选定、或 M3 前置缺口状态变化时，按本行回写。
 
 ### DOC-V3-M4-WRITEBACK · V3.0 M4 主干实现结果回写 🔶 2026-12-08（部分交付：实现完成、验收未全跑）
 
@@ -40,11 +26,6 @@ verified-by: 2026-12-16 `DOC-V3-M4-WRITEBACK` 状态订正（只改文档）：�
 - **关闭条件**：报告 + 看板 + 设计 §15 已回写，文档工具链 6 脚本 EXIT=0。关闭后移入归档（待 M4 全部验收跑完后）。
 - **重开条件**：真栈 / CI 跑出结果、Tier 2 选族开工、或上述偏差状态变化时，按本行回写。
 
-### DOC-V3-M3-WRITEBACK · V3.0 M3 设计与三段收口回写 ✅ 2026-12-08（已移入[归档](archive/tasks-archive-2026-12.md#DOC-V3-M3-WRITEBACK)）
-
-- **收口**：M3a / M3b / M3c 三段报告齐全（[M3a](reviews/2026-12-08/v3-m3a-result.md) / [M3b](reviews/2026-12-08/v3-m3b-result.md) / [M3 收口](reviews/2026-12-08/v3-m3-result.md)）；出口 4 条逐条映射真实测试名与 commit（#1 / #2 / #4 可复核、**#3 partial：漂移面无实现**）；阶段门（`05` §8）7 条全过（#1 带边界）；[M3 设计](design/v3-0-m3-implementation-design.md) 新增「M3c 施工偏差登记」6 条；[看板](V3-HANDOFF/07-阶段进度看板.md) M3 行与 contracts 版本行回写；文档工具链 5 条 EXIT=0。
-- **按「未跑即未完成」关闭**：真栈 e2e / 跨仓 HTTP 联调 / `-race` / CI 未跑，四仓提交未 push ⇒ 状态写「实现完成、验收部分未跑」，**不写「M3 完成」**。原文与关闭说明见归档。
-
 ### DOC-14 · NautilusTrader v2.0.0 正式版文档升级（挂起）
 
 - **目标**：正式版发布后，复核 [NT 侧车运维指南](guides/nt-sidecar-operations.md) 的版本、启动、配置和数据契约。
@@ -54,11 +35,18 @@ verified-by: 2026-12-16 `DOC-V3-M4-WRITEBACK` 状态订正（只改文档）：�
 - **最近上游复核**：**2026-11-30 复核 —— 仍无正式版**。官方开源页与首页均标 `Latest release v2.0.0rc9`，`RELEASES.md` 记 `2.0.0rc9` 发布于 **2026-11-10**（rc8 2026-10-28、rc7 2026-10-15）；PyPI 上最后稳定版仍是 1.231.0。⇒ 重开条件（正式版发布）**今天不成立**，维持 ⏸；下轮复核按同一来源再查（rc 序列若有 rc10+ 只更新本行，不改文档正文）。
 - **2026-12-01 事实更正（不改变挂起状态）**：core `8523ce3` 已把侧车 pin 由 rc6 提到 rc9。据此只更正指南里三处与代码不符的过期事实（§1.1 当前 pin、§1.2 测试条数 63→108、§6 第 5 条 Python 区间），**未**按 RC 重写指南语义、未动 ADR 正文；`DOC-14` 的验收范围仍是正式版发布后的全流程复核。
 
-除 DOC-14 与 `DOC-V3-M4-WRITEBACK`（🔶 部分交付、验收未跑）外，本仓当前无其他开放维护事项；`DOC-V3-M0-WRITEBACK` 已于 2026-12-15 ✅ 关闭（M0 出口 5 条 + 阶段门 7 条全部 done，未闭合边界保留），原文见[2026-12 归档](archive/tasks-archive-2026-12.md#DOC-V3-M0-WRITEBACK)。`DOC-V2-ADR-BACKLOG` 已于 2026-11-30 ✅ 收口（① Accepted 授权代裁；**② 判定「不起草」**——触发点 `CORE-V2-P2A-MONITOR-WIRING` 仍未开工且无校准证据，先把「离散默认 / 防抖 / 外部 `StatePayload` 禁令」写成 ADR 只会变成预设答案；③ 不触发不立）。②③ 的状态唯一真相在 [目标 §9](design/v2-0-target-architecture.md) 表；**② 的立项条件 = `CORE-V2-P2A-MONITOR-WIRING` ✅ 且有可复核校准证据**，满足时按 ODR 新立起草单。原文、判定理由与证据链见[归档](archive/tasks-archive-2026-11.md#DOC-V2-ADR-BACKLOG)。`DOC-V3-M3-WRITEBACK` 已于 2026-12-08 ✅ 关闭，原文见[2026-12 归档](archive/tasks-archive-2026-12.md)。
+除上述两条外，本仓当前无其他开放维护事项。已收口条目的原文与关闭说明见归档：
+
+| 条目 | 收口日期 | 归档 |
+|---|---|---|
+| `DOC-V3-M0-WRITEBACK` | 2026-12-15 | [2026-12 归档](archive/tasks-archive-2026-12.md#DOC-V3-M0-WRITEBACK)（M0 出口 5 条 + 阶段门 7 条全部 done；未闭合边界保留） |
+| `DOC-V3-M3-WRITEBACK` | 2026-12-08 | [2026-12 归档](archive/tasks-archive-2026-12.md#DOC-V3-M3-WRITEBACK)（出口 4 条：#1/#2/#4 可复核、#3 partial） |
+| `DOC-V3-M4-DESIGN` | 2026-12-08 | [2026-12 归档](archive/tasks-archive-2026-12.md#DOC-V3-M4-DESIGN)（M4 设计稿 + D-1~D-8 批准 + 拆单） |
+| `DOC-V2-ADR-BACKLOG` | 2026-11-30 | [2026-11 归档](archive/tasks-archive-2026-11.md#DOC-V2-ADR-BACKLOG)（② 判定「不起草」；立项条件 = `CORE-V2-P2A-MONITOR-WIRING` ✅ 且有可复核校准证据） |
 
 ## 历史与跨仓入口
 
-- 已完成文档任务原文、施工记录和验收证据见 [任务归档](archive/tasks-archive-2026-11.md)；更早历史见 [归档索引](archive/README.md)。
+- 已完成文档任务原文、施工记录和验收证据见 [2026-12 归档](archive/tasks-archive-2026-12.md) / [2026-11 归档](archive/tasks-archive-2026-11.md)；更早历史见 [归档索引](archive/README.md)。
 - 系统施工顺序与跨仓工单见 [core TASKS.md](https://github.com/ruoxizhnya/tellurion/blob/main/docs/TASKS.md)。
 - 契约形状与版本纪律见 [contracts TASKS.md](https://github.com/ruoxizhnya/tellurion-contracts/blob/main/docs/TASKS.md)。
 - 工具层任务见 [kit TASKS.md](https://github.com/ruoxizhnya/tellurion-kit/blob/main/docs/TASKS.md)。

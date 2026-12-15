@@ -15,7 +15,7 @@ verified-by: DOC-FRONTMATTER-HYGIENE（2026-11-12）：补 frontmatter；正文�
 
 ## 1. 构建 / 检查
 
-本仓无代码，可执行物是五个巡检脚本：
+本仓无代码，可执行物是六个巡检脚本：
 
 ```bash
 python tools/check_doc_links.py          # 活跃层 0 断链才通过（退出码 0/1，CI 同款）
@@ -25,6 +25,8 @@ python tools/check_doc_counts.py         # 入口页计数 vs ADR/ODR 台账（C
 python tools/check_doc_counts.py --workspace ..  # 连 13 份 SERVICE.md 与 pin↔go.mod（工作区级，不进 CI）
 
 python tools/check_archive_index.py      # 归档层清单覆盖 + status 语义（CI 同款）
+
+python tools/check_design_trace.py       # V2.0 三层文档可追溯性（V/I/E 计数 + 落点存在性）；工作区级（要 13 仓同级目录），不进 CI
 
 python tools/check_guide_refs.py         # docs/guides 的 `repo:path` 引用：只查仓名（CI 同款）
 python tools/check_guide_refs.py --workspace ..   # 连路径存在性（工作区级，不进 CI）

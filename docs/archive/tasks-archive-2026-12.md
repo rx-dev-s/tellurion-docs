@@ -1,7 +1,7 @@
 ---
 status: archived
 last-verified: 2026-12-15
-verified-by: "DOC-V3-M0-WRITEBACK 关闭时归档（2026-12-15，逐仓核对）；此前 DOC-V3-M3-WRITEBACK 关闭时归档；原文逐字搬入，关闭说明附后"
+verified-by: "2026-12-16 台账瘦身补录 DOC-V3-M4-DESIGN（收口 2026-12-08，原文逐字搬入）；此前 DOC-V3-M0-WRITEBACK 关闭时归档（2026-12-15，逐仓核对）；再此前 DOC-V3-M3-WRITEBACK 关闭时归档"
 ---
 
 # TASKS 归档 — tellurion-docs（2026-12）
@@ -16,6 +16,7 @@ verified-by: "DOC-V3-M0-WRITEBACK 关闭时归档（2026-12-15，逐仓核对）
 |---|---|---|---|
 | DOC-V3-M3-WRITEBACK | V3.0 M3 设计与三段收口回写 | 2026-12-08 | [M3a 报告](../reviews/2026-12-08/v3-m3a-result.md) / [M3b 报告](../reviews/2026-12-08/v3-m3b-result.md) / [M3 收口报告](../reviews/2026-12-08/v3-m3-result.md) / [看板](../V3-HANDOFF/07-阶段进度看板.md) / [M3 设计偏差登记](../design/v3-0-m3-implementation-design.md) |
 | DOC-V3-M0-WRITEBACK | V3.0 M0 实现结果的文档回写 | 2026-12-15 | [M0 结果回写](../reviews/2026-12-07/v3-m0-result.md) / [看板](../V3-HANDOFF/07-阶段进度看板.md) / [M0 实现设计](../design/v3-0-m0-implementation-design.md) |
+| DOC-V3-M4-DESIGN | V3.0 M4 实现设计与进入闸门 | 2026-12-08 | [M4 实现设计](../design/v3-0-m4-implementation-design.md)（D-1~D-8 裁决见 §4.0） |
 
 ---
 
@@ -36,6 +37,17 @@ verified-by: "DOC-V3-M0-WRITEBACK 关闭时归档（2026-12-15，逐仓核对）
 - **为什么不写「M3 完成」**：出口 #3 的能力面缺口（漂移）与「真栈 e2e / 跨仓 HTTP 联调 / `-race` / CI 未跑」都不是纪律问题，而是**判据未全跑**；按 `05` §8 注的「未跑即未完成」口径，本单以「实现完成、验收部分未跑」关闭。
 - **范围事实**：本单只改文档，未碰任何代码仓；除 contracts（`v0.31.0` 已推 main + tag）外，strategy / core / orchestration / analytics 的 M3c 提交仍只在本地（ahead 3 / 9 / 6 / 7）。
 - **文档工具链**：`check_doc_links` / `check_doc_counts` / `check_archive_index` / `check_guide_refs` / `check_design_trace` 五条均 EXIT=0（末行见收口报告）。
+
+---
+
+### DOC-V3-M4-DESIGN · V3.0 M4 实现设计与进入闸门 ✅ 2026-12-08（已批准；主干实现回写见下条）
+
+- **目标**：在 M4 未授权前提下，产出 [M4 实现设计](../design/v3-0-m4-implementation-design.md)（D-1~D-8 裁决、`contracts/model` 五形状、canonical、三态 fail-closed、存储 owner、复用 M3 八态、T0–T6 主干 + Tier 2 族内、出口映射）并把 M3 收口缺口列为 M4 前置（设计 §0.2）。
+- **当前事实（2026-12-08）**：M3 为「实现完成、验收部分未跑」（出口 #3 partial / 四仓未 push / CI 与 `-race` 未跑 / analytics `analysis_type` CHECK 未扩）；M4 首切片采用「进入闸门评估先于族类选型」，族类未定；**2026-12-08 用户授权逐项批准 D-1~D-8（细化见设计 §4.0），先 Phase 0 再实现 M4；M3 #5 漂移 owner 裁为 core 计算 / analytics 报告**。
+- **验收**：① 设计稿 14 节齐全，D-1~D-8 各有裁决/理由/代价/备选/状态；② §3 评估表四维 + 三件齐决策规则 + 族类映射；③ §10 T 表每单有仓/产出/验收/破坏验证；④ §11 四条出口逐条映射；⑤ 文档工具链 6 脚本 EXIT=0。
+- **边界**：只做设计与拆单；不写业务代码、不发版、不升下游 pin、不写各仓 `docs/TASKS.md`、不 push。
+- **关闭条件**：设计稿已获批准（2026-12-08）；Phase 0（M3 前置 #1–#4 收口 + #5 漂移落地）完成即转 M4 施工。
+- **重开条件**：M4 授权、族类经 §3 闸门选定、或 M3 前置缺口状态变化时，按本行回写。
 
 ---
 
