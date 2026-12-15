@@ -1,7 +1,7 @@
 ---
 status: active
-last-verified: 2026-12-15
-verified-by: 2026-12-15 `DOC-V3-M0-WRITEBACK` ✅ 关闭（逐仓核对 contracts / orchestration / core / agent：M0 出口 5 条 + 阶段门 7 条全部 done，依据 docs/reviews/2026-12-07/v3-m0-result.md；orchestration 主账标题仍 🔶、core 无独立 M0 工单、未闭合边界均如实记录；原文移入 docs/archive/tasks-archive-2026-12.md）；此前 2026-12-08 新增 `DOC-V3-M4-DESIGN`（M4 设计稿 + 闸门评估 + 拆单，未授权）；`DOC-V3-M3-WRITEBACK` ✅ 关闭（M3 三段报告 + 出口/阶段门判定 + 设计偏差登记，原文移入 `docs/archive/tasks-archive-2026-12.md`）；此前记录：2026-12-06 ADR-052 维持 Accepted、ADR-053 由 Proposed 转 Accepted（均非亲签），新增 M0 实现设计，并把 `DOC-V3-DECISION-REVIEW` 改为 `DOC-V3-M0-WRITEBACK`（等待实现回写）；此前 2026-11-30 `DOC-V2-ADR-BACKLOG` ✅ 收口（验收=三条各有明确状态且与目标 §9/`ADR.md`/各仓台账一致；② 判定「不起草」：触发链 `CORE-V2-P2A-MONITOR-WIRING` ⏸→`CORE-V2-P1D-FREEZE-V1` ⏸→P1b→`CORE-S1-EXIT-EVIDENCE` ⏸ 全部未达成且无可复核校准证据，原文、理由与证据链移入归档）；同日 DOC-14 重查上游（仍为 `v2.0.0rc9`，2026-11-10 发布，无正式版，维持 ⏸）；此前：ODR-075 D4 落账后按主任授权代裁六条（新增 `adr-042` 并推进 **Accepted**，注明「经主任授权本轮代裁、非亲签」；`ADR.md` 与 `docs/README.md` 计数同步 42 条 / ODR 001–075）
+last-verified: 2026-12-16
+verified-by: 2026-12-16 `DOC-V3-M4-WRITEBACK` 状态订正（只改文档）：标题 ✅ → 🔶（部分交付：实现完成、验收未全跑），补「已交付 / 未验证 / 关闭前置」三条，原文保留不删；此前 2026-12-15 `DOC-V3-M0-WRITEBACK` ✅ 关闭（逐仓核对 contracts / orchestration / core / agent：M0 出口 5 条 + 阶段门 7 条全部 done，依据 docs/reviews/2026-12-07/v3-m0-result.md；orchestration 主账标题仍 🔶、core 无独立 M0 工单、未闭合边界均如实记录；原文移入 docs/archive/tasks-archive-2026-12.md）；此前 2026-12-08 新增 `DOC-V3-M4-DESIGN`（M4 设计稿 + 闸门评估 + 拆单，未授权）；`DOC-V3-M3-WRITEBACK` ✅ 关闭（M3 三段报告 + 出口/阶段门判定 + 设计偏差登记，原文移入 `docs/archive/tasks-archive-2026-12.md`）；此前记录：2026-12-06 ADR-052 维持 Accepted、ADR-053 由 Proposed 转 Accepted（均非亲签），新增 M0 实现设计，并把 `DOC-V3-DECISION-REVIEW` 改为 `DOC-V3-M0-WRITEBACK`（等待实现回写）；此前 2026-11-30 `DOC-V2-ADR-BACKLOG` ✅ 收口（验收=三条各有明确状态且与目标 §9/`ADR.md`/各仓台账一致；② 判定「不起草」：触发链 `CORE-V2-P2A-MONITOR-WIRING` ⏸→`CORE-V2-P1D-FREEZE-V1` ⏸→P1b→`CORE-S1-EXIT-EVIDENCE` ⏸ 全部未达成且无可复核校准证据，原文、理由与证据链移入归档）；同日 DOC-14 重查上游（仍为 `v2.0.0rc9`，2026-11-10 发布，无正式版，维持 ⏸）；此前：ODR-075 D4 落账后按主任授权代裁六条（新增 `adr-042` 并推进 **Accepted**，注明「经主任授权本轮代裁、非亲签」；`ADR.md` 与 `docs/README.md` 计数同步 42 条 / ODR 001–075）
 ---
 
 # TASKS — 知识库维护
@@ -26,8 +26,12 @@ verified-by: 2026-12-15 `DOC-V3-M0-WRITEBACK` ✅ 关闭（逐仓核对 contract
 - **关闭条件**：设计稿已获批准（2026-12-08）；Phase 0（M3 前置 #1–#4 收口 + #5 漂移落地）完成即转 M4 施工。
 - **重开条件**：M4 授权、族类经 §3 闸门选定、或 M3 前置缺口状态变化时，按本行回写。
 
-### DOC-V3-M4-WRITEBACK · V3.0 M4 主干实现结果回写 ✅ 2026-12-08
+### DOC-V3-M4-WRITEBACK · V3.0 M4 主干实现结果回写 🔶 2026-12-08（部分交付：实现完成、验收未全跑）
 
+- **状态订正（2026-12-16）：✅ → 🔶。** 原标题按「回写单交付」记 ✅，而正文自述「实现完成、验收部分未跑」，标题与实质不一致；按 `05` §8 的「未跑即未完成」口径，本单实质 = 部分交付、验收未验证，故改 🔶，**不写「M4 完成」**。下方 2026-12-08 各条为当时原文，逐字保留、不改写。
+- **已交付（可复核）**：T1–T6 落五仓 + 契约 `v0.32.0`（`model` 五形状，导出面 963→1008）+ 四仓升 pin 并 push；16 条破坏验证全还原；出口 4 条 in-process 逐条映射（[报告](reviews/2026-12-08/v3-m4-result.md) §2）；报告 / 看板 / 设计 §15 已回写；同日补记项（五仓 `-race` 全绿、core 首次真跑真库腿、core 三条既有红全修、analytics `ANA-MIGRATION-REPLAY-ORDER` 已修）见同报告 §8。
+- **未验证（不冒充通过）**：真栈 e2e 仍 `environment_failed` + `not_wired`（M4 生产装配按裁决延后）；跨仓 HTTP 联调未跑；CI 未跑；出口 4 条只在 in-process 复核，未在真栈上验证；Tier 2（GBDT/DL / 生成式 / 路由 / 蒸馏）未启动（§3 闸门未产实测痛点、族类未选）。
+- **关闭前置（不变）**：原「关闭条件」仍成立 —— 需真栈 / CI 跑出结果且出口在真栈可复核；未满足前本单留在开放事项，不改写为已完成。
 - **目标**：把 M4 主干 T1–T6 的实现结果回写到文档：契约版本、各仓提交、出口逐条映射、破坏验证、未跑项与偏差。
 - **收口事实（2026-12-08）**：T1–T6 落五仓 —— contracts `d63dadd`/`v0.32.0`（`model` 五形状，导出面 963→1008）、strategy `ee53aea`、orchestration `99c9add`、core `229d939`+`8c1efc3`+`2390f98`、analytics `2678147`；四仓 pin `v0.32.0` 并 push；16 条破坏验证全还原。出口 4 条均 in-process 可复核（[报告](reviews/2026-12-08/v3-m4-result.md) §2）。
 - **按「未跑即未完成」**：真栈 e2e / 跨仓 HTTP 联调 / `-race` / CI 未跑 ⇒ 状态写「实现完成、验收部分未跑」，**不写「M4 完成」**；Tier 2（GBDT/DL / 生成式 / 路由 / 蒸馏）未启动（§3 闸门评估未产实测痛点、族类未选）。
@@ -50,7 +54,7 @@ verified-by: 2026-12-15 `DOC-V3-M0-WRITEBACK` ✅ 关闭（逐仓核对 contract
 - **最近上游复核**：**2026-11-30 复核 —— 仍无正式版**。官方开源页与首页均标 `Latest release v2.0.0rc9`，`RELEASES.md` 记 `2.0.0rc9` 发布于 **2026-11-10**（rc8 2026-10-28、rc7 2026-10-15）；PyPI 上最后稳定版仍是 1.231.0。⇒ 重开条件（正式版发布）**今天不成立**，维持 ⏸；下轮复核按同一来源再查（rc 序列若有 rc10+ 只更新本行，不改文档正文）。
 - **2026-12-01 事实更正（不改变挂起状态）**：core `8523ce3` 已把侧车 pin 由 rc6 提到 rc9。据此只更正指南里三处与代码不符的过期事实（§1.1 当前 pin、§1.2 测试条数 63→108、§6 第 5 条 Python 区间），**未**按 RC 重写指南语义、未动 ADR 正文；`DOC-14` 的验收范围仍是正式版发布后的全流程复核。
 
-除 DOC-14 外，本仓当前无其他开放维护事项；`DOC-V3-M0-WRITEBACK` 已于 2026-12-15 ✅ 关闭（M0 出口 5 条 + 阶段门 7 条全部 done，未闭合边界保留），原文见[2026-12 归档](archive/tasks-archive-2026-12.md#DOC-V3-M0-WRITEBACK)。`DOC-V2-ADR-BACKLOG` 已于 2026-11-30 ✅ 收口（① Accepted 授权代裁；**② 判定「不起草」**——触发点 `CORE-V2-P2A-MONITOR-WIRING` 仍未开工且无校准证据，先把「离散默认 / 防抖 / 外部 `StatePayload` 禁令」写成 ADR 只会变成预设答案；③ 不触发不立）。②③ 的状态唯一真相在 [目标 §9](design/v2-0-target-architecture.md) 表；**② 的立项条件 = `CORE-V2-P2A-MONITOR-WIRING` ✅ 且有可复核校准证据**，满足时按 ODR 新立起草单。原文、判定理由与证据链见[归档](archive/tasks-archive-2026-11.md#DOC-V2-ADR-BACKLOG)。`DOC-V3-M3-WRITEBACK` 已于 2026-12-08 ✅ 关闭，原文见[2026-12 归档](archive/tasks-archive-2026-12.md)。
+除 DOC-14 与 `DOC-V3-M4-WRITEBACK`（🔶 部分交付、验收未跑）外，本仓当前无其他开放维护事项；`DOC-V3-M0-WRITEBACK` 已于 2026-12-15 ✅ 关闭（M0 出口 5 条 + 阶段门 7 条全部 done，未闭合边界保留），原文见[2026-12 归档](archive/tasks-archive-2026-12.md#DOC-V3-M0-WRITEBACK)。`DOC-V2-ADR-BACKLOG` 已于 2026-11-30 ✅ 收口（① Accepted 授权代裁；**② 判定「不起草」**——触发点 `CORE-V2-P2A-MONITOR-WIRING` 仍未开工且无校准证据，先把「离散默认 / 防抖 / 外部 `StatePayload` 禁令」写成 ADR 只会变成预设答案；③ 不触发不立）。②③ 的状态唯一真相在 [目标 §9](design/v2-0-target-architecture.md) 表；**② 的立项条件 = `CORE-V2-P2A-MONITOR-WIRING` ✅ 且有可复核校准证据**，满足时按 ODR 新立起草单。原文、判定理由与证据链见[归档](archive/tasks-archive-2026-11.md#DOC-V2-ADR-BACKLOG)。`DOC-V3-M3-WRITEBACK` 已于 2026-12-08 ✅ 关闭，原文见[2026-12 归档](archive/tasks-archive-2026-12.md)。
 
 ## 历史与跨仓入口
 
