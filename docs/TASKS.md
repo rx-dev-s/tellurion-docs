@@ -1,7 +1,7 @@
 ---
 status: active
 last-verified: 2026-12-16
-verified-by: 2026-12-16 台账瘦身（docs-governance）：活卷只留未完成事项——`DOC-V3-M4-DESIGN` ✅ 原文移入 [2026-12 归档](archive/tasks-archive-2026-12.md#DOC-V3-M4-DESIGN)；`DOC-V3-M0-WRITEBACK` / `DOC-V3-M3-WRITEBACK` 正文与本仓归档重复，去重后只留归档指针（同一段历史只留一份）；`DOC-V3-M4-WRITEBACK` 维持 🔶（同日状态订正，原文与新增三条逐字保留）；`DOC-14` 维持 ⏸。此前 2026-12-16 `DOC-V3-M4-WRITEBACK` 状态订正（标题 ✅ → 🔶，补「已交付 / 未验证 / 关闭前置」三条，原文不删）；此前 2026-12-15 `DOC-V3-M0-WRITEBACK` ✅ 关闭（逐仓核对 contracts / orchestration / core / agent：M0 出口 5 条 + 阶段门 7 条全部 done，依据 docs/reviews/2026-12-07/v3-m0-result.md；orchestration 主账标题当时仍 🔶、core 无独立 M0 工单、未闭合边界均如实记录；原文移入 docs/archive/tasks-archive-2026-12.md）；此前 2026-12-08 新增 `DOC-V3-M4-DESIGN`（M4 设计稿 + 闸门评估 + 拆单，未授权）；`DOC-V3-M3-WRITEBACK` ✅ 关闭（M3 三段报告 + 出口/阶段门判定 + 设计偏差登记，原文移入 `docs/archive/tasks-archive-2026-12.md`）；此前记录：2026-12-06 ADR-052 维持 Accepted、ADR-053 由 Proposed 转 Accepted（均非亲签），新增 M0 实现设计，并把 `DOC-V3-DECISION-REVIEW` 改为 `DOC-V3-M0-WRITEBACK`（等待实现回写）；此前 2026-11-30 `DOC-V2-ADR-BACKLOG` ✅ 收口（验收=三条各有明确状态且与目标 §9/`ADR.md`/各仓台账一致；② 判定「不起草」：触发链 `CORE-V2-P2A-MONITOR-WIRING` ⏸→`CORE-V2-P1D-FREEZE-V1` ⏸→P1b→`CORE-S1-EXIT-EVIDENCE` ⏸ 全部未达成且无可复核校准证据，原文、理由与证据链移入归档）；同日 DOC-14 重查上游（仍为 `v2.0.0rc9`，2026-11-10 发布，无正式版，维持 ⏸）；此前：ODR-075 D4 落账后按主任授权代裁六条（新增 `adr-042` 并推进 **Accepted**，注明「经主任授权本轮代裁、非亲签」；`ADR.md` 与 `docs/README.md` 计数同步 42 条 / ODR 001–075）
+verified-by: 2026-12-16 台账收口核验（docs-governance，只改文档）：`DOC-V3-M4-WRITEBACK` 独立核验后**维持 🔶**——报告 §8.7 实读在、core `CI` run `49670583100` 经 `gh run view` 复核 `success`，但「出口 3/4 真栈可复核」仍受 M4 生产装配 `not_wired` 阻塞（strategy 无模型 HTTP 端点 / orchestration `Evaluate` 未装配 / core `Model`·`modelDecider` 仍 nil），QA 宿主日志未独立核验；`DOC-14` 维持 ⏸（上游仍无正式版，未变）。此前：2026-12-16 台账瘦身（docs-governance）：活卷只留未完成事项——`DOC-V3-M4-DESIGN` ✅ 原文移入 [2026-12 归档](archive/tasks-archive-2026-12.md#DOC-V3-M4-DESIGN)；`DOC-V3-M0-WRITEBACK` / `DOC-V3-M3-WRITEBACK` 正文与本仓归档重复，去重后只留归档指针（同一段历史只留一份）；`DOC-V3-M4-WRITEBACK` 维持 🔶（同日状态订正，原文与新增三条逐字保留）；`DOC-14` 维持 ⏸。此前 2026-12-16 `DOC-V3-M4-WRITEBACK` 状态订正（标题 ✅ → 🔶，补「已交付 / 未验证 / 关闭前置」三条，原文不删）；此前 2026-12-15 `DOC-V3-M0-WRITEBACK` ✅ 关闭（逐仓核对 contracts / orchestration / core / agent：M0 出口 5 条 + 阶段门 7 条全部 done，依据 docs/reviews/2026-12-07/v3-m0-result.md；orchestration 主账标题当时仍 🔶、core 无独立 M0 工单、未闭合边界均如实记录；原文移入 docs/archive/tasks-archive-2026-12.md）；此前 2026-12-08 新增 `DOC-V3-M4-DESIGN`（M4 设计稿 + 闸门评估 + 拆单，未授权）；`DOC-V3-M3-WRITEBACK` ✅ 关闭（M3 三段报告 + 出口/阶段门判定 + 设计偏差登记，原文移入 `docs/archive/tasks-archive-2026-12.md`）；此前记录：2026-12-06 ADR-052 维持 Accepted、ADR-053 由 Proposed 转 Accepted（均非亲签），新增 M0 实现设计，并把 `DOC-V3-DECISION-REVIEW` 改为 `DOC-V3-M0-WRITEBACK`（等待实现回写）；此前 2026-11-30 `DOC-V2-ADR-BACKLOG` ✅ 收口（验收=三条各有明确状态且与目标 §9/`ADR.md`/各仓台账一致；② 判定「不起草」：触发链 `CORE-V2-P2A-MONITOR-WIRING` ⏸→`CORE-V2-P1D-FREEZE-V1` ⏸→P1b→`CORE-S1-EXIT-EVIDENCE` ⏸ 全部未达成且无可复核校准证据，原文、理由与证据链移入归档）；同日 DOC-14 重查上游（仍为 `v2.0.0rc9`，2026-11-10 发布，无正式版，维持 ⏸）；此前：ODR-075 D4 落账后按主任授权代裁六条（新增 `adr-042` 并推进 **Accepted**，注明「经主任授权本轮代裁、非亲签」；`ADR.md` 与 `docs/README.md` 计数同步 42 条 / ODR 001–075）
 ---
 
 # TASKS — 知识库维护
@@ -26,6 +26,13 @@ verified-by: 2026-12-16 台账瘦身（docs-governance）：活卷只留未完�
 - **关闭条件**：报告 + 看板 + 设计 §15 已回写，文档工具链 6 脚本 EXIT=0。关闭后移入归档（待 M4 全部验收跑完后）。
 - **2026-12-16 QA 隔离栈复核**：core `e2e/v3m4` 在 QA 宿主 6/6 PASS；真 analytics HTTP `POST /api/analysis/model-evaluation` 200（`verdict=passed`, `net_of_cost_increment=0.0485`）+ GET 200 + QA PG `analysis.reports` 落行；出口 4 条逐条复跑 PASS；五仓 CI 中 contracts/strategy/orchestration/analytics 绿，core 的 `Doc link check` 红根因为 `docs/TASKS.md` BOM（`abaa063` 去 BOM）+ 归档 30 条相对链接失效（`b3e67b1` 只修链接），推送后 `CI` run `49670583100` success。M4 生产装配 `not_wired` 仍在（按裁决）。见[报告](reviews/2026-12-08/v3-m4-result.md) §8.7。
 - **重开条件**：真栈 / CI 跑出结果、Tier 2 选族开工、或上述偏差状态变化时，按本行回写。
+
+> **🔍 2026-12-16 收口核验（docs-governance，只改文档；状态保持 🔶）**：逐项复算本条的关闭前置——
+> ① [报告 §8.7](reviews/2026-12-08/v3-m4-result.md) 实读存在，`e2e/v3m4` 6/6 PASS、真 analytics HTTP 200 +
+> QA PG `analysis.reports` 落行均为 **QA 宿主侧结果**（日志不在本沙箱，**仅文档自述、未独立核验**）；
+> ② core `CI` run `49670583100` 经 `gh run view` 独立复核为 `conclusion=success`；
+> ③ 「出口 3/4 真栈可复核」仍缺 —— strategy 无模型 HTTP 端点、orchestration `Evaluate` 未装配到服务、
+> core 生产 `Model` / `modelDecider` 仍传 `nil`（`not_wired`）。⇒ 按「未跑即未完成」口径**不转 ✅**。
 
 ### DOC-14 · NautilusTrader v2.0.0 正式版文档升级（挂起）
 
